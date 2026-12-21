@@ -555,7 +555,7 @@
              tooltip is flagged interactive. -->
         <div id="app-version-badge" onclick="window.openChangelogTab && window.openChangelogTab()"
           data-tooltip-interactive
-          title="نسخهٔ فعلی پرسه شما ۴.۰.۰ می‌باشد، جهت مشاهده آخرین تغییرات <span onclick=&quot;window.openChangelogTab && window.openChangelogTab()&quot; style=&quot;cursor:pointer;color:var(--mv-blue-ink);border-bottom:1px dotted var(--mv-blue);padding-bottom:2px;&quot;>کلیک کنید</span> و جهت دریافت آخرین نسخه به مخزن <span onclick=&quot;window.open('https://github.com/Xaeedreza/mlmvpn-sovereign-suite/releases','_blank')&quot; style=&quot;cursor:pointer;color:var(--mv-blue-ink);border-bottom:1px dotted var(--mv-blue);padding-bottom:2px;&quot;>Parseh</span> مراجعه بفرمایید."
+          title="نسخهٔ فعلی پرسه شما ۴.۰.۰ می‌باشد، جهت مشاهده آخرین تغییرات <span onclick=&quot;window.openChangelogTab && window.openChangelogTab()&quot; style=&quot;cursor:pointer;color:var(--mv-blue-ink);border-bottom:1px dotted var(--mv-blue);padding-bottom:2px;&quot;>کلیک کنید</span> و جهت دریافت آخرین نسخه به مخزن <span onclick=&quot;window.open('https://github.com/Xaeedreza/parseh/releases','_blank')&quot; style=&quot;cursor:pointer;color:var(--mv-blue-ink);border-bottom:1px dotted var(--mv-blue);padding-bottom:2px;&quot;>Parseh</span> مراجعه بفرمایید."
           style="
               font-size: 9px;
               color: var(--ide-text-main);
@@ -2138,7 +2138,7 @@
           fetch('/api/update/download', { method: 'POST' })
             .then(function (r) { if (!r.ok) throw new Error('open'); return r.json(); })
             .then(function () { st.textContent = 'دانلود آغاز شد — پس از پایان نصب‌کننده اجرا می‌شود.'; })
-            .catch(function () { window.open(pol.releaseUrl || 'https://github.com/Xaeedreza/mlmvpn-sovereign-suite/releases/latest', '_blank'); });
+            .catch(function () { window.open(pol.releaseUrl || 'https://github.com/Xaeedreza/parseh/releases/latest', '_blank'); });
         };
       }
       function checkForce() {

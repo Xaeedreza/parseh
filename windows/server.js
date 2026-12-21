@@ -6589,7 +6589,7 @@ app.post('/api/update/download', (req, res) => {
 // returns a draft or a pre-release. Through gtFetch, since GitHub's API may need a detour here.
 app.get('/api/update/latest-notes', async (req, res) => {
     try {
-        const r = await gtFetch('https://api.github.com/repos/Xaeedreza/mlmvpn-sovereign-suite/releases/latest',
+        const r = await gtFetch('https://api.github.com/repos/Xaeedreza/parseh/releases/latest',
             { timeoutMs: 15000, headers: { 'User-Agent': 'parseh-windows', Accept: 'application/vnd.github+json' } });
         if (!r.ok) return res.json({ error: 'HTTP ' + r.status });
         const j = await r.json();

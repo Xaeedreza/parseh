@@ -7,7 +7,7 @@
   "minSupportedVersion": "4.0.0",
   "deprecatedBelowVersion": "4.0.0",
   "forceUpdate": true,
-  "releaseUrl": "https://github.com/Xaeedreza/mlmvpn-sovereign-suite/releases/tag/v4.0.0-parseh",
+  "releaseUrl": "https://github.com/Xaeedreza/parseh/releases/tag/v4.0.0-parseh",
   "titleFa": "نسخهٔ جدید پرسه ۴.۰ منتشر شد",
   "messageFa": "نسخهٔ قبلی منسوخ شده و دیگر پشتیبانی نمی‌شود. برای رفع کامل خطای هسته‌ها، اتصال چندپل، مدیریت DNS هوشمند، رابط HarmonyOS و دریافت زندهٔ سرورها، لطفاً به نسخهٔ ۴.۰.۰ به‌روزرسانی کنید.",
   "titleEn": "Parseh 4.0 Update Required",

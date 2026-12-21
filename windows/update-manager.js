@@ -22,7 +22,7 @@ const path = require('path');
 const os = require('os');
 const { execFile, spawn } = require('child_process');
 
-const REPO = 'Xaeedreza/mlmvpn-sovereign-suite';
+const REPO = 'Xaeedreza/parseh';
 const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
 const POLICY_URLS = [
     `https://cdn.jsdelivr.net/gh/${REPO}@main/version-policy.json`,

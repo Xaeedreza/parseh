@@ -52,7 +52,7 @@ import com.mlmvpn.scanner.utils.S
  */
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
-    private const val REPO = "Xaeedreza/mlmvpn-sovereign-suite"
+    private const val REPO = "Xaeedreza/parseh"
     private const val API_URL = "https://api.github.com/repos/$REPO/releases/latest"
     private val POLICY_URLS = listOf(
         "https://cdn.jsdelivr.net/gh/$REPO@main/version-policy.json",
