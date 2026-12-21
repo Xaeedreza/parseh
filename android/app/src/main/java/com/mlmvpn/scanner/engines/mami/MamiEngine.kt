@@ -349,7 +349,7 @@ object MamiEngine {
                     qn.uri.contains("type=grpc", true) -> "gRPC"
                     else -> qn.protocol.uppercase()
                 }
-                val cc = qn.country.ifBlank { "GL" }.uppercase()
+                val cc = qn.country?.takeIf { it.isNotBlank() }?.uppercase() ?: "GL"
                 collected.putIfAbsent(
                     "${qn.host}:${qn.port}",
                     MamiServer(

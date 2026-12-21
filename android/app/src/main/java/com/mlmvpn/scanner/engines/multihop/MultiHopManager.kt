@@ -152,7 +152,7 @@ object MultiHopManager {
                 usedHosts.add(match.host)
                 val cfg = runCatching { VpnConfig.parseUri(match.uri) }.getOrNull() ?: return null
                 ob = buildXrayOutbound(cfg, tag) ?: return null
-                desc = "${match.country.ifBlank { "GL" }}:${match.protocol.uppercase()}"
+                desc = "${match.country?.takeIf { it.isNotBlank() } ?: "GL"}:${match.protocol.uppercase()}"
             }
         }
 
