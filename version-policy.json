@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "product": "Parseh",
+  "latestVersion": "4.0.0",
+  "latestVersionCode": 100,
+  "latestTag": "v4.0.0-parseh",
+  "minSupportedVersion": "4.0.0",
+  "deprecatedBelowVersion": "4.0.0",
+  "forceUpdate": true,
+  "releaseUrl": "https://github.com/Xaeedreza/mlmvpn-sovereign-suite/releases/tag/v4.0.0-parseh",
+  "titleFa": "نسخهٔ جدید پرسه ۴.۰ منتشر شد",
+  "messageFa": "نسخهٔ قبلی منسوخ شده و دیگر پشتیبانی نمی‌شود. برای رفع کامل خطای هسته‌ها، اتصال چندپل، مدیریت DNS هوشمند، رابط HarmonyOS و دریافت زندهٔ سرورها، لطفاً به نسخهٔ ۴.۰.۰ به‌روزرسانی کنید.",
+  "titleEn": "Parseh 4.0 Update Required",
+  "messageEn": "This older version is deprecated. Update to Parseh 4.0.0 to restore full core bundling, multi-hop chaining, smart DNS hub, HarmonyOS design, and resilient server discovery.",
+  "updatedAt": "2026-12-21T12:00:00Z"
+}

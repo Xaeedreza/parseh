@@ -35,6 +35,10 @@ object XrayJsonGenerator {
     @Volatile
     var googleFix: Boolean = true
 
+    /** Active Smart DNS Hub override (DoH URL or IPv4 address), set by SmartDnsManager. */
+    @Volatile
+    var smartDnsOverride: String? = null
+
     /** Tag of the outbound that answers QUIC with a refusal. Checked for before adding a second one. */
     const val QUIC_REFUSAL_TAG = "quic-refuse"
 
@@ -675,6 +679,14 @@ object XrayJsonGenerator {
 
         // Google's names: through the tunnel, IPv4 only. The lookup googleV4 depends on.
         if (googleV4) servers.put(googleDnsServer())
+        // User-selected Smart DNS Hub profile (Iranian Fast, Anti-Sanction, Global DoH, or Custom)
+        val smartDns = smartDnsOverride?.takeIf { it.isNotBlank() }
+        if (smartDns != null) {
+            servers.put(JSONObject().apply {
+                put("address", smartDns)
+                put("tag", "smart-dns-hub")
+            })
+        }
 
         // For xhttp (MLM / CF-worker) configs, resolve everything EXCEPT the worker's own host
         // through an encrypted DoH server that egresses via the proxy (see the remote-dns routing

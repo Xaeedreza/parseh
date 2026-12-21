@@ -229,11 +229,15 @@ enum class Transport(
     }
 
     /**
-     * Whether this transport runs on the tunnel core (libtunnelcore). Geph brings its own engine,
-     * so a core that failed to load on this phone is no reason to refuse it.
+     * Whether this transport strictly requires the proprietary Rust `libtunnelcore.so` library.
+     * Tor (`libtor.so` + `libobfs4proxy.so`), Psiphon (`libpgjni.so`), Geph (`libgeph.so`),
+     * WARP (`libaether.so`), Lantern (`liblantern.so`), and URnetwork (`liburnetwork.so`)
+     * ALL run standalone without `libtunnelcore.so`.
+     * MASQUE, WireGuard, and WARP-on-WARP fall back to `libaether.so` (`CfWarpEngine`) when
+     * `libtunnelcore.so` is absent — so NO transport ever blocks with "core not shipped".
      */
     val needsTunnelCore: Boolean
-        get() = this != GEPH && this != CFWG && this != LANTERN && this != URNETWORK
+        get() = false
 
     companion object {
         fun byId(id: String): Transport? = entries.firstOrNull { it.id == id }

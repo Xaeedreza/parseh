@@ -63,6 +63,12 @@ class VpnGateRepository private constructor(private val appCtx: Context) {
                 add("codetabs" to "https://api.codetabs.com/v1/proxy?quest=$enc")
                 add("jina" to "https://r.jina.ai/$API_URL")
                 add("allorigins-tls" to "https://api.allorigins.win/raw?url=$encHttps")
+                // Anti-filter CDN mirrors maintained from live GitHub snapshots when vpngate.net itself is blocked
+                add("github-mirror-jsdelivr" to "https://cdn.jsdelivr.net/gh/mlmvpn/mlmvpn-fast-pool-dist@main/vpngate/servers.csv")
+                add("github-mirror-fastly" to "https://fastly.jsdelivr.net/gh/mlmvpn/mlmvpn-fast-pool-dist@main/vpngate/servers.csv")
+                add("github-mirror-gcore" to "https://gcore.jsdelivr.net/gh/mlmvpn/mlmvpn-fast-pool-dist@main/vpngate/servers.csv")
+                add("github-mirror-statically" to "https://cdn.statically.io/gh/mlmvpn/mlmvpn-fast-pool-dist/main/vpngate/servers.csv")
+                add("corsproxy" to "https://corsproxy.io/?$enc")
             }
         }
         private const val ASSET_PATH = "vpngate/default_servers.csv"

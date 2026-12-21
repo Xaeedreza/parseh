@@ -178,6 +178,7 @@ object ActiveEngines {
             id == com.mlmvpn.scanner.engines.argo.ArgoEngine.NODE_ID -> "argo"
             id == com.mlmvpn.scanner.engines.mami.MamiEngine.NODE_ID -> "mami"
             id == com.mlmvpn.scanner.engines.parsehmatrix.ParsehMatrixEngine.NODE_ID -> "parseh_matrix"
+            id == com.mlmvpn.scanner.engines.multihop.MultiHopManager.NODE_ID -> "multi_hop"
             // The two built-in profiles have their own icons now, so their lamp belongs there.
             // Left to fall through, they lit the V2Ray tile -- which sent anyone who tapped it to
             // a list where the connected config is in a folder they have to go looking for.

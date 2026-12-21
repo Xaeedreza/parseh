@@ -277,6 +277,9 @@ object HomeDestinations {
         HomeApp("argo",              R.string.home_argo,          Icons.Default.Public,        Color(0xFFF5AF4B), opensAsModal = true),
         HomeApp("mami",              R.string.home_mami,          Icons.Default.AutoAwesome,   Color(0xFFAF52DE), opensAsModal = true),
         HomeApp("parseh_matrix",     R.string.home_parseh_matrix, Icons.Default.RocketLaunch,  Color(0xFF00E5D8), opensAsModal = true),
+        HomeApp("smart_dns",         R.string.home_smart_dns,     Icons.Default.Dns,           Color(0xFF0A59F7), opensAsModal = true),
+        HomeApp("multi_hop",         R.string.home_multi_hop,     Icons.Default.Layers,        Color(0xFFB37FEB), opensAsModal = true),
+        HomeApp("service_hub",       R.string.home_service_hub,   Icons.Default.VpnKey,        Color(0xFFF5AF4B), opensAsModal = true),
     ).filter { showInProgress || it.id !in IN_PROGRESS }
 
     /**
@@ -299,7 +302,7 @@ object HomeDestinations {
      * appends it -- so forgetting to list a new one costs its position, never its icon.
      */
     val BOARD_DEFAULT: List<String> = listOf(
-        "parseh_matrix", "scout", "cf_bypass", "direct_dpi", "mami", "argo", "mlmchat",
+        "parseh_matrix", "multi_hop", "smart_dns", "service_hub", "scout", "cf_bypass", "direct_dpi", "mami", "argo", "mlmchat",
         "masque", "wireguard", "warp_on_warp", "warp",
         "psiphon", "tor", "geph", "lantern", "urnetwork", "quick", "mae", "flux", "fenix",
         "amnezia", "proton", "windscribe", "outline", "npv", "github", "freeconfig", "tgproxy",
@@ -326,9 +329,9 @@ object HomeDestinations {
         "masque", "wireguard", "warp_on_warp", "warp", "psiphon", "tor", "geph", "lantern", "urnetwork", "quick", "mae", "flux", "fenix",
         "amnezia", "proton", "windscribe", "outline", "npv", "github", "vpngate", "openvpn", "nodes" -> Category.CONNECT
         "freeconfig", "iran", "fronting", "sublink", "configstudio", "cloud" -> Category.CONFIGS
-        "fixed_ip", "lan", "usage", "tutorial", "store", "scanner", "settings", "scout", "tgproxy", "widgetstudio", "mlmchat", "sovereign_sync" -> Category.TOOLS
+        "fixed_ip", "lan", "usage", "tutorial", "store", "scanner", "settings", "scout", "tgproxy", "widgetstudio", "mlmchat", "sovereign_sync", "service_hub" -> Category.TOOLS
         "game" -> Category.GAMES
-        "emergency_2", "emergency_3", "antisanction", "cf_bypass", "direct_dpi", "argo", "mami", "parseh_matrix" -> Category.EMERGENCY
+        "emergency_2", "emergency_3", "antisanction", "cf_bypass", "direct_dpi", "argo", "mami", "parseh_matrix", "smart_dns", "multi_hop" -> Category.EMERGENCY
         else -> null
     }
 

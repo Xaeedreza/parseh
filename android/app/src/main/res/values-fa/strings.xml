@@ -2683,7 +2683,7 @@
     <string name="wireguard_game_trial">وایرگارد (تست بازی)</string>
     <string name="wireguard_is_active">وایرگارد فعال است</string>
     <string name="wireguard_scan">اسکن وایرگارد</string>
-    <string name="with_mlmvpn_stay_connected_always_whatever_the">با MLMVPN همیشه، در هر شرایطی، متصل بمان</string>
+    <string name="with_mlmvpn_stay_connected_always_whatever_the">با پرسه همیشه، در هر شرایطی، آزاد و متصل بمان</string>
     <string name="with_no_filter_every_server_in_this">بدون فیلتر، همهٔ سرورهای این فهرست نمایش داده می‌شوند. می‌توانید چند کشور را </string>
     <string name="word_processing">پردازش کلمه</string>
     <string name="working_ips_were_found_but_no_combination">آی‌پی سالم پیدا شد ولی ترکیبی ساخته نشد. گروهی که برای ترکیب انتخاب شد </string>
@@ -5786,4 +5786,7 @@
     <string name="sovereign_sync_pull_gist">دریافت از GitHub Gist</string>
     <string name="sovereign_sync_lan_pair">جفت‌سازی شبکه محلی (LAN)</string>
     <string name="sovereign_sync_code">کد ۶ رقمی</string>
+    <string name="home_smart_dns">DNS هوشمند</string>
+    <string name="home_multi_hop">چندپل (۲/۳)</string>
+    <string name="home_service_hub">مرکز ثبت‌نام</string>
 </resources>

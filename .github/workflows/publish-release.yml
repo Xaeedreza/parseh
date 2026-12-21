@@ -1,4 +1,4 @@
-name: Publish Parseh v3.0.0 Multi-Platform Release (Android • Windows • macOS • iOS)
+name: Publish Parseh v4.0.0 Multi-Platform Release (Android • Windows • macOS • iOS)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'v3.0.0-parseh'
+        default: 'v4.0.0-parseh'
 
 permissions:
   contents: write
@@ -21,12 +21,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p staging release_assets
-          TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
+          TAG="${{ github.event.inputs.tag || 'v4.0.0-parseh' }}"
 
           fetch_latest() {
             local art_name="$1" out_sub="$2"
             local art_id
-            art_id="$(gh api "/repos/${{ github.repository }}/actions/artifacts?name=${art_name}&per_page=5" --jq '.artifacts | map(select(.expired == false)) | .[0].id')"
+            art_id="$(gh api "/repos/${{ github.repository }}/actions/artifacts?name=${art_name}&per_page=10" --jq '.artifacts | map(select(.expired == false)) | sort_by(.created_at) | reverse | .[0].id')"
             if [ -n "$art_id" ] && [ "$art_id" != "null" ]; then
               echo "Downloading $art_name (ID $art_id)..."
               mkdir -p "staging/$out_sub"
@@ -54,15 +54,17 @@ jobs:
             esac
           done
 
-          # 2. Windows Setup & Portable EXEs
+          # 2. Windows Setup & Portable EXEs (avoid duplicate un-tagged copies)
           for f in staging/windows/*.exe; do
             base="$(basename "$f")"
             case "$base" in
-              *Setup*x64*)    cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-x64.exe" ;;
-              *Setup*ia32*)   cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-ia32.exe" ;;
-              *Portable*x64*) cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-x64.exe" ;;
-              *Portable*ia32*)cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-ia32.exe" ;;
-              *)              cp "$f" "release_assets/${base}" ;;
+              *Setup*x64*)     cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-x64.exe" ;;
+              *Setup*ia32*)    cp "$f" "release_assets/Parseh-${TAG}-Windows-Setup-ia32.exe" ;;
+              *Portable*x64*)  cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-x64.exe" ;;
+              *Portable*ia32*) cp "$f" "release_assets/Parseh-${TAG}-Windows-Portable-ia32.exe" ;;
+              *Setup*)         continue ;;
+              *Portable*)      continue ;;
+              *)               cp "$f" "release_assets/${base}" ;;
             esac
           done
 
@@ -90,22 +92,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ github.event.inputs.tag || 'v3.0.0-parseh' }}"
+          TAG="${{ github.event.inputs.tag || 'v4.0.0-parseh' }}"
           cat << 'EOF' > notes.md
-          # پرسه — Parseh v3.0.0 (اندروید • ویندوز • macOS • iOS)
+          # پرسه — Parseh v4.0.0 (اندروید • ویندوز • macOS • iOS)
 
-          نسخهٔ کامل، بدون محدودیت و بازطراحی‌شدهٔ **پرسه (Parseh 3.0)** با کابین اختصاصی شمسه فیروزه‌ای و طلایی، **عبور خودکار از تحریم روی همهٔ اتصالات (Default Anti-Sanction)**، ۱۰۰٪ هسته‌های بومی ازپیش‌بسته‌بندی‌شده و موتورهای اپن‌سورس نسل جدید.
+          نسخهٔ جامع **پرسه ۴.۰** با بازطراحی **HarmonyOS / Huawei OS**، آیکون جدید **Liquid Glass 2026**، بسته‌بندی کامل ۱۰۰٪ هسته‌های ویندوز، رفع خطای هستهٔ تور/سایفون در اندروید، اتصال چندپل (۲پل و ۳پل)، مرکز DNS هوشمند، صفحهٔ یکپارچهٔ ثبت‌نام سرویس‌ها و دریافت ضد‌فیلتر زندهٔ سرورها حتی بدون فیلترشکن.
 
           ---
 
-          ### ویژگی‌های کلیدی پرسه ۳.۰
-          - **سپر پیش‌فرض دور زدن تحریم روی تمام اتصالات**: به محض اتصال هر VPN (ظاهر شدن آیکون کلید)، تمام دامنه‌های تحریمی (ChatGPT، Claude، Gemini، Docker، Android SDK، GitHub، Play Store، Steam، Spotify و...) به‌طور خودکار از طریق DoH رمزنگاری‌شدهٔ داخل تونل (و شکن/۴۰۳ در حالت مستقیم) بدون نشت DNS عبور می‌کنند.
-          - **کابین فرمان اختصاصی پرسه (Bento Cockpit)** و آیکون اختصاصی شمسه و مونوگرام «پ» در تمام پلتفرم‌ها.
-          - **۱۰۰٪ هسته‌های بومی داخل فایل نصبی (بدون قفل استور پولی)**: Xray v26.11، سایفون، تور + پل‌های Lyrebird، ایتر (`WARP` / `MASQUE` / `WARP-on-WARP`)، گف ۵، OpenVPN 3، وینداسکرایب (`WSNet` + `Stealth`)، آمنزیا، URnetwork، تونل گوگل‌اسکریپت و پیام‌رسان بی‌سرور گره.
-          - **اتصال مستقیم بی‌سرور + ByeDPI آزاد + تانل اضطراری DNSTT**.
-          - **موتورهای جدید آرگو (Argo Authenticator v3) و مامی (۶ روشه) + کانفیگ‌های ایران Serverless v59**.
-          - **ماتریس آزاد پرسه (Reality • Hysteria2 بومی • XHTTP • Trojan از ۱۴+ مخزن زنده)**.
-          - **سپر کلودفلر بدون فیلترشکن**: حالت فوری بدون ورکر + اسکنر خودکار IP تمیز + تفکیک برنامه و دامنه.
+          ### ۱۰ ارتقای اصلی در پرسه ۴.۰
+          1. **قفل به‌روزرسانی اجباری (`version-policy.json`)**: از نسخهٔ ۴.۰ به بعد تمام نسخه‌های قدیمی پس از منسوخ شدن به‌طور خودکار قفل شده و کاربر را به آپدیت هدایت می‌کنند (توجه: نسخهٔ ۳.۰ از پیش منتشرشده به مخزن قبلی وصل بود و باید به‌صورت دستی به ۴.۰ ارتقا یابد).
+          2. **رفع کامل مشکل هسته‌های تونل**:
+             - **اندروید**: باز شدن فوری **تور (`libtor.so`)** و **سایفون (`libpgjni.so`)** بدون وابستگی به `libtunnelcore.so` و جایگزینی خودکار MASQUE/WireGuard/WARP-on-WARP با `libaether.so`.
+             - **ویندوز**: بسته‌بندی کامل ۱۰۰٪ هسته‌ها داخل نصبی (`xray.exe`, `sing-box.exe`, `aether.exe`, `ciadpi.exe`, `psiphon.exe`, `lantern.exe`, `tor/tor.exe` + `lyrebird.exe`, `geph/geph5-client.exe`, `openvpn/openvpn.exe` + DLLها, `gst.exe`, `direct/shroudly-core.exe`, `softether`, `tailscale`, `wintun.dll`, `vpngate_servers.csv`).
+          3. **احیای فهرست سرورهای مامی (`AUTO` و ۶ روش)**: بارگذاری فوری و تست پینگ سرورهای قابل انتخاب با اتصال تک‌ضربه‌ای.
+          4. **مرکز ثبت‌نام و توکن درون‌برنامه‌ای (`Service Hub`)**: مرورگر داخلی WebView با ذخیره کوکی برای ثبت‌نام کلودفلر، گوگل‌اسکریپت، وارپ، گیت‌هاب، پروتون، وینداسکرایب، گف و URnetwork بدون خروج از پرسه.
+          5. **طراحی HarmonyOS / Huawei OS**: کارت‌های شیشه‌ای سرامیکی لایه‌ای با لبه‌های نورانی ۱۳۵ درجه، گوشه‌های گرد ۲۲–۲۶dp و کنترل‌های کپسولی.
+          6. **صفحه شروع اختصاصی پرسه**: حذف کامل صفحه و لوگوی قدیمی MLM و جایگزینی با آیکون و برند پرسه ۴.۰.
+          7. **آیکون اختصاصی ۲۰۲۶ (Liquid Glass Portrait)**: اعمال‌شده در اندروید (همهٔ چگالی‌ها + Adaptive + Splash)، ویندوز (`.ico`/`.png`)، macOS و iOS.
+          8. **کشف هوشمند و ضد‌فیلتر سرورها**: دریافت زنده از ۱۲+ مخزن گیت‌هاب، VPN Gate و **منابع دلخواه کاربر** از طریق ۸ لایه آینهٔ CDN/Proxy و DoH داخلی حتی وقتی هیچ VPN وصل نیست + حذف لینک‌های آفلاین/منسوخ.
+          9. **مرکز هوشمند DNS (`Smart DNS`)**: DNSهای سریع ایرانی، ضدتحریم (`شکن`, `۴۰۳`, `الکترو`, `رادار گیم`, `بگذر`, `شلتر`, `بشکن`) و برترین DNSهای رمزنگاری‌شدهٔ جهانی (`Cloudflare`, `Google`, `Quad9`, `AdGuard`, `Control D`, `Mullvad`, `OpenDNS`) + DNS دلخواه و **جفت‌سازی با هر فیلترشکن**.
+          10. **اتصال زنجیره‌ای چندپل (۲پل / ۳پل)**: ترکیب واقعی ۲ یا ۳ VPN تو در تو از طریق `dialerProxy` هستهٔ Xray 26.
 
           ---
 
@@ -115,11 +122,11 @@ jobs:
             - `Android-armeabi-v7a.apk` ← گوشی‌های ۳۲ بیتی قدیمی‌تر
             - `Android-universal.apk` ← نسخه همگانی (هر دو معماری)
           - **ویندوز (`Windows`)**:
-            - `Windows-Setup-x64.exe` / `Windows-Portable-x64.exe` ← ویندوز ۱۰ و ۱۱ (۶۴ بیتی)
+            - `Windows-Setup-x64.exe` / `Windows-Portable-x64.exe` ← ویندوز ۱۰ و ۱۱ (۶۴ بیتی — شامل تمامی هسته‌ها)
             - `Windows-Setup-ia32.exe` / `Windows-Portable-ia32.exe` ← ویندوز ۳۲ بیتی
           - **مک (`macOS`)**:
-            - `macOS-AppleSilicon-arm64.dmg` ← مک‌های سری M1 / M2 / M3 / M4
-            - `macOS-Intel-x64.dmg` ← مک‌های پردازنده اینتل
+            - `macOS-AppleSilicon-arm64.dmg` / `.zip` ← مک‌های سری M1 / M2 / M3 / M4
+            - `macOS-Intel-x64.dmg` / `.zip` ← مک‌های پردازنده اینتل
           - **آیفون و آیپد (`iOS`)**:
             - `iOS-unsigned.ipa` ← قابل نصب با AltStore / SideStore / Sideloadly
           - **بررسی اصالت**: `SHA256SUMS.txt`

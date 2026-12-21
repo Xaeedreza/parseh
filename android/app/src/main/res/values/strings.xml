@@ -2691,7 +2691,7 @@
     <string name="wireguard_game_trial">WireGuard (game trial)</string>
     <string name="wireguard_is_active">WireGuard is active</string>
     <string name="wireguard_scan">WireGuard scan</string>
-    <string name="with_mlmvpn_stay_connected_always_whatever_the">With MLMVPN, stay connected always, whatever the conditions</string>
+    <string name="with_mlmvpn_stay_connected_always_whatever_the">With Parseh, stay connected always, whatever the conditions</string>
     <string name="with_no_filter_every_server_in_this">With no filter, every server in this list is shown. You can select several countries </string>
     <string name="word_processing">Word processing</string>
     <string name="working_ips_were_found_but_no_combination">Working IPs were found but no combination was built. The group chosen for combining </string>
@@ -5794,4 +5794,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="sovereign_sync_pull_gist">Pull from GitHub Gist</string>
     <string name="sovereign_sync_lan_pair">LAN pairing</string>
     <string name="sovereign_sync_code">Pairing code</string>
+    <string name="home_smart_dns">Smart DNS</string>
+    <string name="home_multi_hop">Multi-Hop</string>
+    <string name="home_service_hub">Signups Hub</string>
 </resources>

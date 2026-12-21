@@ -52,8 +52,24 @@ import com.mlmvpn.scanner.utils.S
  */
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
-    private const val REPO = "mlmvpn/mlmvpn_android"
+    private const val REPO = "Xaeedreza/mlmvpn-sovereign-suite"
     private const val API_URL = "https://api.github.com/repos/$REPO/releases/latest"
+    private val POLICY_URLS = listOf(
+        "https://cdn.jsdelivr.net/gh/$REPO@main/version-policy.json",
+        "https://raw.githubusercontent.com/$REPO/main/version-policy.json",
+        "https://fastly.jsdelivr.net/gh/$REPO@main/version-policy.json",
+    )
+
+    data class ForceUpdateInfo(
+        val latestVersion: String,
+        val minSupportedVersion: String,
+        val titleFa: String,
+        val messageFa: String,
+        val releaseUrl: String,
+        val updateInfo: UpdateInfo? = null,
+    )
+
+    val forceUpdateFlow = MutableStateFlow<ForceUpdateInfo?>(null)
 
     private const val PREFS = "app_settings"
     private const val KEY_AUTO_WIFI = "update_auto_download_wifi"
@@ -168,10 +184,44 @@ object UpdateChecker {
         if (force) _state.value = State.Checking
         withContext(Dispatchers.IO) {
             try {
+                val current = context.packageManager
+                    .getPackageInfo(context.packageName, 0).versionName ?: "0.0.0"
+
+                // Step 1: Check remote deprecation / mandatory force-update policy via anti-filter CDN mirrors
+                for (policyUrl in POLICY_URLS) {
+                    val pJson = runCatching {
+                        client(context).newCall(
+                            Request.Builder().url(policyUrl).header("Cache-Control", "no-cache").get().build()
+                        ).execute().use { pr ->
+                            if (!pr.isSuccessful) null else JSONObject(pr.body?.string().orEmpty())
+                        }
+                    }.getOrNull()
+                    if (pJson != null) {
+                        val minVer = pJson.optString("minSupportedVersion", "").ifBlank {
+                            pJson.optString("deprecatedBelowVersion", "")
+                        }.removePrefix("v").removePrefix("V")
+                        val latestVer = pJson.optString("latestVersion", minVer).removePrefix("v").removePrefix("V")
+                        val forceFlag = pJson.optBoolean("forceUpdate", false)
+                        if (forceFlag && minVer.isNotBlank() && isNewer(minVer, current)) {
+                            val relUrl = pJson.optString("releaseUrl", "https://github.com/$REPO/releases/latest")
+                            forceUpdateFlow.value = ForceUpdateInfo(
+                                latestVersion = latestVer,
+                                minSupportedVersion = minVer,
+                                titleFa = pJson.optString("titleFa", "به‌روزرسانی اجباری پرسه"),
+                                messageFa = pJson.optString("messageFa", "نسخهٔ فعلی منسوخ شده است؛ لطفاً نسخهٔ جدید را نصب کنید."),
+                                releaseUrl = relUrl,
+                            )
+                        } else {
+                            forceUpdateFlow.value = null
+                        }
+                        break
+                    }
+                }
+
                 val req = Request.Builder()
                     .url(API_URL)
                     .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "mlmvpn-android")
+                    .header("User-Agent", "parseh-android")
                     .get()
                     .build()
                 client(context).newCall(req).execute().use { resp ->
@@ -186,9 +236,8 @@ object UpdateChecker {
                     }
                     val json = JSONObject(body)
                     val tag = json.optString("tag_name", "").removePrefix("v").removePrefix("V")
-                    val current = context.packageManager
-                        .getPackageInfo(context.packageName, 0).versionName
-                    if (tag.isBlank() || current == null) {
+                        .replace("-parseh", "", ignoreCase = true)
+                    if (tag.isBlank()) {
                         _state.value = State.Failed(S(R.string.update_check_failed))
                         return@withContext
                     }
@@ -229,6 +278,9 @@ object UpdateChecker {
                         sha256 = chosen.sha256,
                     )
                     updateAvailableFlow.value = info
+                    forceUpdateFlow.value?.let { fu ->
+                        forceUpdateFlow.value = fu.copy(updateInfo = info)
+                    }
                     _state.value = State.Available(info, now)
                     maybeAutoDownload(context, info)
                 }
@@ -355,7 +407,7 @@ object UpdateChecker {
     /** Where a downloaded APK lives. Named per version, so two versions cannot be confused. */
     private fun apkFileFor(context: Context, info: UpdateInfo): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        return File(dir, "mlmvpn-${info.versionName}.apk")
+        return File(dir, "parseh-${info.versionName}.apk")
     }
 
     /**

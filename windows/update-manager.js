@@ -22,12 +22,17 @@ const path = require('path');
 const os = require('os');
 const { execFile, spawn } = require('child_process');
 
-const REPO = 'mlmvpn/mlmvpn_windows';
+const REPO = 'Xaeedreza/mlmvpn-sovereign-suite';
 const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
+const POLICY_URLS = [
+    `https://cdn.jsdelivr.net/gh/${REPO}@main/version-policy.json`,
+    `https://raw.githubusercontent.com/${REPO}/main/version-policy.json`,
+    `https://fastly.jsdelivr.net/gh/${REPO}@main/version-policy.json`,
+];
 const DIR = path.join(os.homedir(), '.mlmvpn', 'updates');
 const FILE = path.join(os.homedir(), '.mlmvpn', 'update.json');
 
-let state = { checking: false, latest: null, error: '', download: null };
+let state = { checking: false, latest: null, policy: null, error: '', download: null };
 
 function saved() {
     try { return Object.assign({ autoDownload: true }, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { return { autoDownload: true }; }
@@ -71,18 +76,45 @@ function fetchViaChain(url, options) {
     return require('./github-tunnel/gt-net').gtFetch(url, options);
 }
 
+async function checkPolicy() {
+    for (const url of POLICY_URLS) {
+        try {
+            const res = await fetchViaChain(url, {
+                timeoutMs: 10000,
+                headers: { 'User-Agent': 'parseh-windows', 'Cache-Control': 'no-cache' },
+            });
+            if (!res.ok) continue;
+            const p = await res.json();
+            const minVer = String(p.minSupportedVersion || p.deprecatedBelowVersion || '').replace(/^v/i, '');
+            const latestVer = String(p.latestVersion || minVer).replace(/^v/i, '');
+            const forceRequired = !!p.forceUpdate && !!minVer && compare(minVer, currentVersion()) > 0;
+            state.policy = {
+                forceUpdateRequired: forceRequired,
+                latestVersion: latestVer,
+                minSupportedVersion: minVer,
+                titleFa: p.titleFa || 'به‌روزرسانی اجباری پرسه',
+                messageFa: p.messageFa || 'نسخهٔ فعلی منسوخ شده است؛ لطفاً برای ادامه به‌روزرسانی کنید.',
+                releaseUrl: p.releaseUrl || `https://github.com/${REPO}/releases/latest`,
+            };
+            return state.policy;
+        } catch (e) { /* try next mirror */ }
+    }
+    return state.policy;
+}
+
 async function check() {
     if (state.checking) return status();
     state.checking = true;
     state.error = '';
     try {
+        await checkPolicy();
         const res = await fetchViaChain(API_URL, {
             timeoutMs: 15000,
-            headers: { 'User-Agent': 'mlmvpn-windows', Accept: 'application/vnd.github+json' },
+            headers: { 'User-Agent': 'parseh-windows', Accept: 'application/vnd.github+json' },
         });
         if (!res.ok) throw new Error(res.status === 404 ? 'هنوز نسخه‌ای منتشر نشده است' : `پاسخ ${res.status} از گیت‌هاب`);
         const j = await res.json();
-        const version = String(j.tag_name || j.name || '').replace(/^v/i, '');
+        const version = String(j.tag_name || j.name || '').replace(/^v/i, '').replace(/-parseh$/i, '');
         const asset = pickAsset(j.assets);
         state.latest = {
             version,
@@ -232,6 +264,7 @@ function status() {
         arch: arch(),
         checking: state.checking,
         latest: state.latest,
+        policy: state.policy,
         error: state.error,
         download: state.download,
         downloaded: downloadedFile(),
@@ -261,8 +294,12 @@ function unmetered() {
  * and is simply tried again next start; the page's own «بررسی» always says what happened.
  */
 async function background(log = () => {}) {
+    await checkPolicy().catch(() => {});
     const s = saved();
-    if (s.lastCheckAt && Date.now() - s.lastCheckAt < 12 * 3600 * 1000) return;
+    if (state.policy && state.policy.forceUpdateRequired) {
+        log(`[UPDATE] نسخهٔ فعلی منسوخ شده است — نسخهٔ اجباری ${state.policy.latestVersion} لازم است.`);
+    }
+    if (s.lastCheckAt && Date.now() - s.lastCheckAt < 12 * 3600 * 1000 && !(state.policy && state.policy.forceUpdateRequired)) return;
     await check();
     if (!state.latest || !state.latest.newer) return;
     log(`[UPDATE] نسخه‌ی ${state.latest.version} منتشر شده است — تنظیمات › درباره › به‌روزرسانی نرم‌افزار.`);
@@ -272,4 +309,4 @@ async function background(log = () => {}) {
     await download().catch(() => {});
 }
 
-module.exports = { check, download, startDownload, install, status, setAutoDownload, background, compare, pickAsset, REPO };
+module.exports = { check, checkPolicy, download, startDownload, install, status, setAutoDownload, background, compare, pickAsset, REPO };

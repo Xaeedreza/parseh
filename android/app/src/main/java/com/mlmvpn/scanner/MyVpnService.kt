@@ -1249,9 +1249,13 @@ class MyVpnService : VpnService() {
                 builder.addDnsServer(dnsIp)
                 Log.i("MyVpnService", "game routing: DNS only ($dnsIp) -- gameplay stays on the physical network")
             } else {
+                val smartEnabled = com.mlmvpn.scanner.engines.dns.SmartDnsManager.state.value.enabled
+                val smartPreset = if (smartEnabled) com.mlmvpn.scanner.engines.dns.SmartDnsManager.activeDns(applicationContext) else null
+                val primaryDnsIp = smartPreset?.primaryIp?.takeIf { it.isNotBlank() } ?: backendDns
+                val secondaryDnsIp = smartPreset?.secondaryIp?.takeIf { it.isNotBlank() } ?: "8.8.8.8"
                 // The whole IPv4 space -- minus Iran's ranges when the Smart Iran route is on.
                 // The resolvers handed to apps below always stay inside the tunnel.
-                com.mlmvpn.core.tunnel.SmartIranRoute.routeAllV4(applicationContext, builder, listOf(backendDns, "8.8.8.8"))
+                com.mlmvpn.core.tunnel.SmartIranRoute.routeAllV4(applicationContext, builder, listOf(primaryDnsIp, secondaryDnsIp))
                 // IPv6 as a whole, and only above 1280.
                 //
                 // 1280 is IPv6's minimum link MTU and the kernel enforces it: putting a v6
@@ -1268,8 +1272,8 @@ class MyVpnService : VpnService() {
                 } else {
                     Log.i("MyVpnService", "IPv6 blocked: MTU $mtu is under the IPv6 minimum")
                 }
-                builder.addDnsServer(backendDns)
-                builder.addDnsServer("8.8.8.8")
+                builder.addDnsServer(primaryDnsIp)
+                if (secondaryDnsIp != primaryDnsIp) builder.addDnsServer(secondaryDnsIp)
             }
             builder.setMtu(mtu)
             // Every VPN counts as metered by default from API 29, and games read that: some warn

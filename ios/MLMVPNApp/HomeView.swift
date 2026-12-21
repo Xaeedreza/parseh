@@ -58,7 +58,7 @@ public struct HomeView: View {
     private var headerBar: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("پـرسـه • Parseh 3.0")
+                Text("پـرسـه • Parseh 4.0")
                     .font(.system(size: 23, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
                 Text("کابین یکپارچه شبکه آزاد + ضدتحریم پیش‌فرض")

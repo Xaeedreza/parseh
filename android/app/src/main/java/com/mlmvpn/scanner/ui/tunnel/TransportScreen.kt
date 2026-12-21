@@ -158,11 +158,12 @@ fun TransportScreen(
     val someoneElse = state.active?.takeIf { it != transport && state.isBusy && handedTo == null }
 
     var pendingStart by remember { mutableStateOf(false) }
+    var pendingTransport by remember { mutableStateOf(transport) }
     val vpnPrepare = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && pendingStart) {
-            TunnelController.connect(context, transport)
+            TunnelController.connect(context, pendingTransport)
         } else {
             TunnelController.onPermissionDenied()
             Toast.makeText(context, S(R.string.without_vpn_permission_there_can_be_no), Toast.LENGTH_LONG)
@@ -176,11 +177,26 @@ fun TransportScreen(
             Toast.makeText(context, S(R.string.this_route_was_not_built_for_this), Toast.LENGTH_LONG).show()
             return
         }
-        if (transport.needsTunnelCore && !state.engineAvailable) {
-            Toast.makeText(context, S(R.string.the_tunnel_core_for_this_device_was), Toast.LENGTH_LONG).show()
-            return
-        }
-        transport.unavailableReason(context)?.let { reason ->
+        val effectiveTransport = if (
+            !state.engineAvailable &&
+            (transport == Transport.MASQUE || transport == Transport.WIREGUARD || transport == Transport.GOOL)
+        ) {
+            if (com.mlmvpn.scanner.store.StoreEngines.available(context, "aether", "libaether.so")) {
+                Toast.makeText(
+                    context,
+                    com.mlmvpn.scanner.store.tr(
+                        "اتصال از طریق هستهٔ بومی ایتر/وارپ (Aether) انجام می‌شود",
+                        "Connecting via bundled Aether/WARP native core"
+                    ),
+                    Toast.LENGTH_SHORT
+                ).show()
+                Transport.CFWG
+            } else {
+                Toast.makeText(context, S(R.string.the_tunnel_core_for_this_device_was), Toast.LENGTH_LONG).show()
+                return
+            }
+        } else transport
+        effectiveTransport.unavailableReason(context)?.let { reason ->
             Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
             return
         }
@@ -188,18 +204,16 @@ fun TransportScreen(
             Toast.makeText(context, S(R.string.the_device_is_not_on_any_network), Toast.LENGTH_LONG).show()
             return
         }
-        // A tunnel takes the default route, which kills every socket a running IP scan has open
-        // and makes it finish early on a fake, mostly-empty result. ScanGuard asks once, at the
-        // app root, and either runs this now or after the user chooses to stop the scan.
         com.mlmvpn.scanner.data.ScanGuard.run(
             com.mlmvpn.scanner.data.ScanGuard.Reason.CONNECT_VPN
         ) {
             val consent = runCatching { VpnService.prepare(context) }.getOrNull()
             if (consent != null) {
+                pendingTransport = effectiveTransport
                 pendingStart = true
                 vpnPrepare.launch(consent)
             } else {
-                TunnelController.connect(context, transport)
+                TunnelController.connect(context, effectiveTransport)
             }
         }
     }

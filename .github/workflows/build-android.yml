@@ -48,7 +48,7 @@ jobs:
           chmod +x scripts/hydrate-native-binaries.sh
           bash scripts/hydrate-native-binaries.sh
 
-      - name: Assemble Signed Parseh v3.0.0 Release APKs (armeabi-v7a, arm64-v8a, universal)
+      - name: Assemble Signed Parseh v4.0.0 Release APKs (armeabi-v7a, arm64-v8a, universal)
         working-directory: android
         run: |
           java -Xmx1024m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain assembleRelease -PmlmTestSign --no-daemon

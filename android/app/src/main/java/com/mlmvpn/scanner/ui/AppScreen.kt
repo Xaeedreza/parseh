@@ -708,8 +708,121 @@ fun AppScreen() {
                 "sovereign_sync" -> com.mlmvpn.scanner.ui.sync.SovereignSyncScreen(onBack = { activeModal = null })
                 "direct_dpi" -> com.mlmvpn.scanner.ui.direct.DirectDpiScreen(onBack = { activeModal = null })
                 "argo" -> com.mlmvpn.scanner.ui.argo.ArgoScreen(onBack = { activeModal = null })
-                "mami" -> com.mlmvpn.scanner.ui.mami.MamiScreen(onBack = { activeModal = null })
-                "parseh_matrix" -> com.mlmvpn.scanner.ui.parsehmatrix.ParsehMatrixScreen(onBack = { activeModal = null })
+                "mami" -> com.mlmvpn.scanner.ui.mami.MamiScreen(
+                    onBack = { activeModal = null },
+                    onOpenMultiHop = { activeModal = "multi_hop" },
+                )
+                "parseh_matrix" -> com.mlmvpn.scanner.ui.parsehmatrix.ParsehMatrixScreen(
+                    onBack = { activeModal = null },
+                    onOpenMultiHop = { activeModal = "multi_hop" },
+                    onOpenVpnGate = { activeModal = null; openTab("vpngate") },
+                )
+                "smart_dns" -> com.mlmvpn.scanner.ui.dns.SmartDnsScreen(
+                    onBack = { activeModal = null },
+                    onOpenEngine = { id ->
+                        val dest = HomeDestinations.gridById(id) ?: HomeDestinations.DOCK.firstOrNull { it.id == id }
+                        if (dest?.opensAsModal == true) activeModal = id
+                        else { activeModal = null; openTab(id) }
+                    },
+                )
+                "multi_hop" -> com.mlmvpn.scanner.ui.multihop.MultiHopScreen(onBack = { activeModal = null })
+                "service_hub" -> com.mlmvpn.scanner.ui.onboarding.ServiceHubScreen(
+                    onBack = { activeModal = null },
+                    onOpenEngine = { id ->
+                        val dest = HomeDestinations.gridById(id) ?: HomeDestinations.DOCK.firstOrNull { it.id == id }
+                        if (dest?.opensAsModal == true) activeModal = id
+                        else { activeModal = null; openTab(id) }
+                    },
+                )
+            }
+        }
+    }
+
+    // Mandatory Force-Update & Deprecation Gate (Parseh v4.0+).
+    // Triggered when remote `version-policy.json` sets `forceUpdate: true` and `minSupportedVersion > installed`.
+    val forceUpdate by com.mlmvpn.scanner.update.UpdateChecker.forceUpdateFlow.collectAsState()
+    val forceProgress by com.mlmvpn.scanner.update.UpdateChecker.downloadProgressFlow.collectAsState()
+    val fu = forceUpdate
+    if (fu != null) {
+        BackHandler(enabled = true) { /* Non-dismissible: user must update to continue. */ }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(HarmonyPalette.CanvasBrush)
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            HarmonyServiceCard(active = true, cornerRadius = 28.dp, padding = 24.dp, modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    HarmonyIconOrb(Icons.Default.SystemUpdate, HarmonyPalette.SaffronGold, size = 50.dp, filled = true)
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        HarmonyStatusBadge("به‌روزرسانی اجباری • v${fu.latestVersion}", HarmonyPalette.RoseCoral)
+                        Spacer(Modifier.height(4.dp))
+                        Text(fu.titleFa, color = HarmonyPalette.PearlText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    fu.messageFa,
+                    color = HarmonyPalette.MutedText,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                )
+                Spacer(Modifier.height(18.dp))
+                val pct = forceProgress
+                if (pct != null) {
+                    LinearProgressIndicator(
+                        progress = (pct.coerceIn(0, 100)) / 100f,
+                        color = HarmonyPalette.Turquoise,
+                        trackColor = Color.White.copy(alpha = 0.14f),
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(99.dp)),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text("در حال دانلود نسخه جدید: $pct%", color = HarmonyPalette.Turquoise, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Button(
+                        onClick = {
+                            val info = fu.updateInfo
+                            if (info != null) {
+                                com.mlmvpn.scanner.update.UpdateChecker.startDownload(context, info) { err ->
+                                    android.widget.Toast.makeText(context, err, android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            } else {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fu.releaseUrl))
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = HarmonyPalette.Turquoise, contentColor = Color(0xFF041219)),
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                    ) {
+                        Text(
+                            if (fu.updateInfo != null) "دانلود و نصب مستقیم پرسه ${fu.latestVersion}"
+                            else "دریافت نسخهٔ جدید از صفحه انتشار",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fu.releaseUrl))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("باز کردن در مرورگر", color = HarmonyPalette.SaffronGold, fontSize = 12.sp)
+                    }
+                }
             }
         }
     }

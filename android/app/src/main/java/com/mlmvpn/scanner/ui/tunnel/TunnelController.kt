@@ -216,23 +216,28 @@ object TunnelController {
      */
     fun connect(context: Context, transport: Transport) {
         val app = context.applicationContext
+        val actualTransport = if (
+            !TunnelEngine.isAvailable &&
+            (transport == Transport.MASQUE || transport == Transport.WIREGUARD || transport == Transport.GOOL) &&
+            com.mlmvpn.scanner.store.StoreEngines.available(app, "aether", "libaether.so")
+        ) {
+            Transport.CFWG
+        } else transport
         _state.update {
-            it.copy(stage = TunnelStage.STARTING, message = null, active = transport, progress = -1)
+            it.copy(stage = TunnelStage.STARTING, message = null, active = actualTransport, progress = -1)
         }
         scope.launch {
-            // Nothing else may hold the device tun. See TunnelExclusion for why this is not a
-            // no-op even when the two services look unrelated.
             TunnelExclusion.releaseForTunnelStack(app)
 
             if (TunnelStatus.isActive() || Tun2SocksManager.isNativeAlive) {
-                com.mlmvpn.scanner.utils.SafeStart.service(app, 
+                com.mlmvpn.scanner.utils.SafeStart.service(app,
                     Intent(app, TunnelVpnService::class.java)
                         .apply { action = TunnelVpnService.ACTION_DISCONNECT }
                 )
                 waitForTeardown()
             }
-            val config = withContext(Dispatchers.IO) { CoreConfig.json(app, transport.value) }
-            com.mlmvpn.scanner.utils.SafeStart.service(app, 
+            val config = withContext(Dispatchers.IO) { CoreConfig.json(app, actualTransport.value) }
+            com.mlmvpn.scanner.utils.SafeStart.service(app,
                 Intent(app, TunnelVpnService::class.java).apply {
                     action = TunnelVpnService.ACTION_CONNECT
                     putExtra(TunnelVpnService.EXTRA_CONFIG, config)

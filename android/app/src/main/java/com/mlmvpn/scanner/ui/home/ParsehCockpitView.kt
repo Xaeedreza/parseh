@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,16 +53,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mlmvpn.scanner.R
 import com.mlmvpn.scanner.engines.sanction.DefaultSanctionShield
+import com.mlmvpn.scanner.ui.theme.HarmonyPalette
 
 private val ParsehTurquoise = Color(0xFF00E5D8)
 private val ParsehTealDeep = Color(0xFF009E95)
@@ -80,7 +84,10 @@ private enum class CockpitTab(val id: String, val labelFa: String) {
 }
 
 private fun protocolTagFor(id: String): String = when (id) {
-    "parseh_matrix" -> "REALITY • HY2 • XHTTP"
+    "parseh_matrix" -> "8-MIRROR • REALITY • HY2"
+    "smart_dns" -> "IR • ANTI-SANCTION • DoH"
+    "multi_hop" -> "2-HOP / 3-HOP CHAIN"
+    "service_hub" -> "IN-APP SIGNUP & TOKENS"
     "direct_dpi" -> "DIRECT • BYEDPI • DNSTT"
     "mami" -> "MAMI • 6-MODE SEALED"
     "argo" -> "ARGO • RSA-OAEP v3"
@@ -132,16 +139,17 @@ private fun protocolTagFor(id: String): String = when (id) {
 
 private fun idsForTab(tab: CockpitTab): List<String> = when (tab) {
     CockpitTab.FEATURED -> listOf(
-        "parseh_matrix", "direct_dpi", "cf_bypass", "mami",
-        "argo", "quick", "scout", "warp",
-        "masque", "psiphon", "tor", "geph",
-        "amnezia", "iran", "github", "mlmchat",
+        "parseh_matrix", "multi_hop", "smart_dns", "service_hub",
+        "direct_dpi", "cf_bypass", "mami", "argo",
+        "quick", "scout", "warp", "masque",
+        "psiphon", "tor", "geph", "amnezia",
     )
     CockpitTab.NEXTGEN -> listOf(
-        "parseh_matrix", "mami", "argo", "quick", "scout", "mae", "flux", "freeconfig",
+        "parseh_matrix", "multi_hop", "smart_dns", "service_hub",
+        "mami", "argo", "quick", "scout", "mae", "flux", "freeconfig",
     )
     CockpitTab.BYPASS -> listOf(
-        "direct_dpi", "cf_bypass", "antisanction", "iran", "fronting", "emergency_3", "emergency_2",
+        "direct_dpi", "cf_bypass", "smart_dns", "antisanction", "iran", "fronting", "emergency_3", "emergency_2",
     )
     CockpitTab.NETWORKS -> listOf(
         "warp", "masque", "wireguard", "warp_on_warp",
@@ -213,12 +221,13 @@ fun ParsehCockpitView(
                         Spacer(Modifier.width(6.dp))
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(999.dp))
                                 .background(ParsehGold.copy(alpha = 0.20f))
-                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                                .border(0.6.dp, ParsehGold.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                                .padding(horizontal = 7.dp, vertical = 1.dp),
                         ) {
                             Text(
-                                text = "PARSEH 3.0",
+                                text = "PARSEH 4.0",
                                 color = ParsehGold,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
@@ -226,8 +235,8 @@ fun ParsehCockpitView(
                         }
                     }
                     Text(
-                        text = "کابین یکپارچه شبکه آزاد و ضدتحریم",
-                        color = Color.White.copy(alpha = 0.62f),
+                        text = "رابط HarmonyOS • شبکه آزاد و ضدتحریم",
+                        color = HarmonyPalette.MutedText,
                         fontSize = 11.sp,
                     )
                 }
@@ -355,36 +364,21 @@ fun ParsehCockpitView(
 
 @Composable
 private fun ParsehEmblemBadge(active: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val c = Offset(size.width / 2f, size.height / 2f)
-        val r = size.minDimension / 2f
-        drawCircle(
-            brush = Brush.linearGradient(
-                listOf(Color(0xFF142238), Color(0xFF090E1A))
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(13.dp))
+            .border(
+                width = 1.4.dp,
+                color = if (active) ParsehTurquoise else ParsehGold.copy(alpha = 0.72f),
+                shape = RoundedCornerShape(13.dp),
             ),
-            radius = r,
-            center = c,
-        )
-        drawCircle(
-            color = if (active) ParsehTurquoise else ParsehGold,
-            radius = r * 0.88f,
-            center = c,
-            style = Stroke(width = 1.6.dp.toPx()),
-        )
-        val star = Path().apply {
-            moveTo(c.x, c.y - r * 0.62f)
-            lineTo(c.x + r * 0.18f, c.y - r * 0.18f)
-            lineTo(c.x + r * 0.62f, c.y)
-            lineTo(c.x + r * 0.18f, c.y + r * 0.18f)
-            lineTo(c.x, c.y + r * 0.62f)
-            lineTo(c.x - r * 0.18f, c.y + r * 0.18f)
-            lineTo(c.x - r * 0.62f, c.y)
-            lineTo(c.x - r * 0.18f, c.y - r * 0.18f)
-            close()
-        }
-        drawPath(
-            path = star,
-            brush = Brush.linearGradient(listOf(ParsehTurquoise, ParsehGold)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_parseh_portrait),
+            contentDescription = "Parseh",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -556,27 +550,33 @@ private fun ParsehHeroCommandDeck(
 
         Spacer(Modifier.height(10.dp))
 
-        // 3 Engineered Quick-Launch Pills
+        // 4 HarmonyOS Engineered Quick-Launch Pills
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             QuickActionChip(
-                label = "ماتریس آزاد",
+                label = "ماتریس",
                 accent = ParsehTurquoise,
                 onClick = { onQuickAction("parseh_matrix") },
                 modifier = Modifier.weight(1f),
             )
             QuickActionChip(
-                label = "سپر کلودفلر",
-                accent = ParsehGold,
-                onClick = { onQuickAction("cf_bypass") },
+                label = "چندپل",
+                accent = HarmonyPalette.Amethyst,
+                onClick = { onQuickAction("multi_hop") },
                 modifier = Modifier.weight(1f),
             )
             QuickActionChip(
-                label = "مستقیم DPI",
-                accent = ParsehRose,
-                onClick = { onQuickAction("direct_dpi") },
+                label = "DNS",
+                accent = HarmonyPalette.HarmonyBlue,
+                onClick = { onQuickAction("smart_dns") },
+                modifier = Modifier.weight(1f),
+            )
+            QuickActionChip(
+                label = "ثبت‌نام",
+                accent = ParsehGold,
+                onClick = { onQuickAction("service_hub") },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -622,29 +622,21 @@ private fun ParsehBentoEngineCard(
 ) {
     val borderColor = when {
         connected -> ParsehTurquoise
-        app.id in setOf("parseh_matrix", "direct_dpi", "cf_bypass", "mami", "argo") -> ParsehGold.copy(alpha = 0.42f)
-        else -> Color.White.copy(alpha = 0.13f)
+        app.id in setOf("parseh_matrix", "multi_hop", "smart_dns", "service_hub", "direct_dpi", "cf_bypass", "mami", "argo") -> ParsehGold.copy(alpha = 0.44f)
+        else -> HarmonyPalette.CardBorderLit
     }
 
     Row(
         modifier = modifier
-            .height(74.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .height(78.dp)
+            .clip(RoundedCornerShape(22.dp))
             .background(
-                if (connected) {
-                    Brush.linearGradient(listOf(Color(0xFF0C3E40), ParsehSurface.copy(alpha = 0.90f)))
-                } else {
-                    Brush.linearGradient(
-                        listOf(
-                            ParsehSurface.copy(alpha = 0.84f),
-                            Color(0xFF0B101B).copy(alpha = 0.88f),
-                        )
-                    )
-                }
+                if (connected) HarmonyPalette.ActiveFillBrush
+                else HarmonyPalette.CardSurfaceBrush
             )
-            .border(width = if (connected) 1.4.dp else 0.8.dp, color = borderColor, shape = RoundedCornerShape(18.dp))
+            .border(width = if (connected) 1.4.dp else 0.9.dp, color = borderColor, shape = RoundedCornerShape(22.dp))
             .clickable { onClick() }
-            .padding(horizontal = 11.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIconTile(
@@ -693,7 +685,7 @@ private fun ParsehFloatingBottomCapsule(
     liveEngines: Set<String>,
     onOpen: (HomeApp) -> Unit,
 ) {
-    val barIds = listOf("scanner", "nodes", "parseh_matrix", "cloud", "settings")
+    val barIds = listOf("smart_dns", "multi_hop", "parseh_matrix", "service_hub", "settings")
     val items = barIds.mapNotNull { allAppsMap[it] }
 
     Box(

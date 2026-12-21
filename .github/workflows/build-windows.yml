@@ -1,4 +1,4 @@
-name: Build Parseh Windows Installer & Portable (x64 + ia32)
+name: Build Parseh v4.0.0 Windows Installer & Portable (Full Cores • x64 + ia32)
 
 on:
   push:
@@ -23,32 +23,102 @@ jobs:
         working-directory: windows
         run: npm install --no-audit --no-fund
 
-      - name: Download Xray, sing-box, Aether & ByeDPI binaries into core/
+      - name: Hydrate 100% of Windows Native Cores (Upstream 1.2.7 Full Bundle + Latest Xray/sing-box/Aether/ByeDPI)
         working-directory: windows
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path core, tmp_dl | Out-Null
-          curl.exe -fsSL -o tmp_dl/xray.zip "https://github.com/XTLS/Xray-core/releases/download/v26.9.9/Xray-windows-64.zip"
+
+          $sevenZip = (Get-Command 7z -ErrorAction SilentlyContinue)?.Source
+          if (-not $sevenZip -and (Test-Path 'C:\Program Files\7-Zip\7z.exe')) {
+            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          }
+          if (-not $sevenZip) {
+            choco install 7zip -y --no-progress | Out-Null
+            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          }
+          Write-Host "Using 7-Zip: $sevenZip"
+
+          # 1. Extract complete upstream core bundle (Tor + Lyrebird/Conjure, Psiphon, Lantern, Geph5, OpenVPN+DLLs, SoftEther, Tailscale, GST, Shroudly Direct, Wintun, VPN Gate CSV, SNI Spoofer, MITM)
+          Write-Host "Downloading upstream MLMVPN Windows 1.2.7 bundle for full native cores..."
+          curl.exe -fsSL --retry 3 --retry-delay 5 -o tmp_dl/mlm127.exe "https://github.com/mlmvpn/mlmvpn_windows/releases/download/1.2.7/mlm-vpn-Setup-1.2.7-x64.exe"
+          & $sevenZip x tmp_dl/mlm127.exe '-otmp_dl/inst' -y | Out-Null
+          $app7z = Get-ChildItem tmp_dl/inst -Recurse -Filter 'app-64.7z' | Select-Object -First 1
+          if (-not $app7z) {
+            $app7z = Get-ChildItem tmp_dl/inst -Recurse -Filter '*.7z' | Sort-Object Length -Descending | Select-Object -First 1
+          }
+          if (-not $app7z) { throw "Could not find app-64.7z inside upstream installer!" }
+          Write-Host "Extracting $($app7z.FullName) ($([math]::Round($app7z.Length/1MB,1)) MB)..."
+          & $sevenZip x $app7z.FullName '-otmp_dl/app' 'resources/app.asar.unpacked/core/*' -y | Out-Null
+          $srcCore = 'tmp_dl/app/resources/app.asar.unpacked/core'
+          if (-not (Test-Path $srcCore)) {
+            $srcCore = (Get-ChildItem tmp_dl/app -Recurse -Directory -Filter 'core' | Select-Object -First 1)?.FullName
+          }
+          if (-not $srcCore -or -not (Test-Path $srcCore)) { throw "Extracted core/ folder not found!" }
+          Copy-Item -Path "$srcCore\*" -Destination core/ -Recurse -Force
+          Write-Host "Upstream core hydration complete."
+
+          # 2. Overlay latest official Xray-core v26.9.9 (+ geoip.dat / geosite.dat)
+          curl.exe -fsSL --retry 3 -o tmp_dl/xray.zip "https://github.com/XTLS/Xray-core/releases/download/v26.9.9/Xray-windows-64.zip"
           Expand-Archive tmp_dl/xray.zip -DestinationPath tmp_dl/xray -Force
           Copy-Item tmp_dl/xray/xray.exe, tmp_dl/xray/geoip.dat, tmp_dl/xray/geosite.dat core/ -Force
 
-          curl.exe -fsSL -o tmp_dl/sb.zip "https://github.com/SagerNet/sing-box/releases/download/v1.14.0/sing-box-1.14.0-windows-amd64.zip"
+          # 3. Overlay latest official sing-box v1.14.0
+          curl.exe -fsSL --retry 3 -o tmp_dl/sb.zip "https://github.com/SagerNet/sing-box/releases/download/v1.14.0/sing-box-1.14.0-windows-amd64.zip"
           Expand-Archive tmp_dl/sb.zip -DestinationPath tmp_dl/sb -Force
           Get-ChildItem tmp_dl/sb -Recurse -Include sing-box.exe,libcronet.dll | Copy-Item -Destination core/ -Force
 
-          curl.exe -fsSL -o tmp_dl/ae.zip "https://github.com/CluvexStudio/Aether/releases/latest/download/aether-windows-x86_64.zip"
+          # 4. Overlay latest Aether
+          curl.exe -fsSL --retry 3 -o tmp_dl/ae.zip "https://github.com/CluvexStudio/Aether/releases/latest/download/aether-windows-x86_64.zip"
           Expand-Archive tmp_dl/ae.zip -DestinationPath tmp_dl/ae -Force
           Get-ChildItem tmp_dl/ae -Recurse -Include aether.exe | Copy-Item -Destination core/ -Force
 
-          curl.exe -fsSL -o tmp_dl/bye.zip "https://github.com/hufrea/byedpi/releases/download/v0.17.3/byedpi-17.3-x86_64-w64.zip"
+          # 5. Overlay ByeDPI v0.17.3
+          curl.exe -fsSL --retry 3 -o tmp_dl/bye.zip "https://github.com/hufrea/byedpi/releases/download/v0.17.3/byedpi-17.3-x86_64-w64.zip"
           Expand-Archive tmp_dl/bye.zip -DestinationPath tmp_dl/bye -Force
           Get-ChildItem tmp_dl/bye -Recurse -Filter "*.exe" | Select-Object -First 1 | Copy-Item -Destination core/ciadpi.exe -Force
 
           Remove-Item -Recurse -Force tmp_dl
-          Get-ChildItem core | Select-Object Name, Length
 
-      - name: Build Parseh Windows Setup & Portable EXE (x64 & ia32)
+          # 6. STRICT core inventory check — never ship a Windows installer missing cores again!
+          Write-Host "=== WINDOWS CORE INVENTORY ==="
+          Get-ChildItem core -Recurse -File | Select-Object @{N='Path';E={$_.FullName.Substring((Resolve-Path core).Path.Length + 1)}}, @{N='MB';E={[math]::Round($_.Length/1MB,2)}} | Sort-Object Path | Format-Table -AutoSize
+
+          $required = @(
+            'xray.exe',
+            'geoip.dat',
+            'geosite.dat',
+            'sing-box.exe',
+            'aether.exe',
+            'ciadpi.exe',
+            'psiphon.exe',
+            'lantern.exe',
+            'tor/tor.exe',
+            'geph/geph5-client.exe',
+            'openvpn/openvpn.exe',
+            'gst.exe',
+            'wintun.dll'
+          )
+          $missing = @()
+          foreach ($rel in $required) {
+            $p = Join-Path 'core' $rel
+            if (-not (Test-Path $p)) { $missing += $rel }
+          }
+          if ($missing.Count -gt 0) {
+            throw "CRITICAL: Missing required Windows core binaries: $($missing -join ', ')"
+          }
+          Write-Host "ALL $($required.Count) REQUIRED WINDOWS CORES VERIFIED!"
+
+      - name: Build Parseh v4.0.0 Windows Setup & Portable EXE (x64 & ia32)
         working-directory: windows
         run: npx electron-builder --win --publish never
+
+      - name: Verify built installers
+        working-directory: windows
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/*.exe | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
 
       - name: Upload Parseh Windows Installers
         uses: actions/upload-artifact@v4

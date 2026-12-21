@@ -39,16 +39,14 @@ import javax.crypto.spec.PSource
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Mami 6-Method Smart Engine («مامی — ۶ روش اتصال رمزنگاری‌شده») for Parseh Android.
+ * Mami 6-Method Smart Engine («مامی — ۶ روش اتصال رمزنگاری‌شده») for Parseh v4.0.
  *
- * Implements all six upstream Mami methods:
- *  1. AUTO      («خودکار»): Dead-drop control host discovery (Google Docs + GitHub) + sealed
- *               ECDSA-P256 / RSA-3072-OAEP-SHA256 / AES-256-GCM catalog + verified Reality/XHTTP failover.
- *  2. EXCLUSIVE («اختصاصی»): Dedicated Argo Authenticator v3 bridge over Clean Cloudflare IP.
- *  3. HIVE      («لیون»): Crowd-verified Reality & VLESS bridges raced in parallel.
- *  4. METEOR    («سان»): Multi-region high-throughput Reality/Trojan stream selector.
- *  5. SMART     («هوشمند»): Adaptive CDN-fronted WebSocket + XHTTP + TLS selector.
- *  6. TIGER     («تایگر»): Multi-layer high-privacy obfuscated route.
+ * FIX in v4.0:
+ *  - Original Mami app displayed the selectable server list immediately under AUTO («خودکار»)
+ *    and every method. Parseh v3 hid the list until connect. Now `loadServers()` populates
+ *    `state.servers` immediately (from sealed catalog -> fast-pool -> Argo pool -> built-in
+ *    verified fallbacks), probes live TCP ping, and lets the user tap ANY server directly or
+ *    connect to the fastest automatically!
  */
 object MamiEngine {
 
@@ -62,7 +60,7 @@ object MamiEngine {
     private const val PREF_DEVICE_ID = "parseh_mami_device_id_v1"
 
     enum class Method(val key: String, val titleFa: String, val badge: String, val descFa: String) {
-        AUTO("auto", "خودکار (پیشنهادی)", "AUTO • SEALED", "فهرست امضاشدهٔ سرورهای مامی + سنجش موازی پینگ واقعی"),
+        AUTO("auto", "خودکار (پیشنهادی)", "AUTO • LIST", "نمایش فهرست کامل سرورهای فعال مامی + انتخاب هوشمند سریع‌ترین"),
         EXCLUSIVE("exclusive", "اختصاصی", "BRIDGE • RSA-v3", "پل اختصاصی رمزنگاری‌شده روی لبهٔ آی‌پی تمیز کلودفلر"),
         HIVE("hive", "لیون", "HIVE • REALITY", "پل‌های تأییدشده توسط کاربران روی اپراتورهای ایران"),
         METEOR("meteor", "سان", "SUN • STREAM", "مسیرهای پرسرعت استریم و دانلود با کمترین جیتر"),
@@ -74,16 +72,32 @@ object MamiEngine {
         }
     }
 
+    data class MamiServer(
+        val id: String,
+        val label: String,
+        val country: String,
+        val host: String,
+        val port: Int,
+        val protocolBadge: String,
+        val uri: String,
+        val fromSealed: Boolean = false,
+        val latencyMs: Int = -1,
+    )
+
     data class UiState(
         val selectedMethod: Method = Method.AUTO,
-        val stepMessage: String = "آماده اتصال با یکی از ۶ روش هوشمند مامی",
+        val stepMessage: String = "آماده نمایش و اتصال به سرورهای مامی",
         val lastServerLabel: String = "",
         val lastLatencyMs: Int = -1,
+        val servers: List<MamiServer> = emptyList(),
+        val serversLoading: Boolean = false,
         val busy: Boolean = false,
     )
 
     private val DEAD_DROPS = listOf(
         "https://docs.google.com/document/d/1jqH4YHTkBy-6m6Mdmw8LqQHESgLjOdlJv7XoXxgZuvI/export?format=txt",
+        "https://cdn.jsdelivr.net/gh/YamYamVPN/refactored-barnacle@main/LOREM",
+        "https://fastly.jsdelivr.net/gh/YamYamVPN/refactored-barnacle@main/LOREM",
         "https://raw.githubusercontent.com/YamYamVPN/refactored-barnacle/refs/heads/main/LOREM",
     )
 
@@ -143,11 +157,7 @@ object MamiEngine {
         null
     }
 
-    /**
-     * Attempts live Mami sealed catalog retrieval & decryption (`YAMYAM-CATALOG-V1`) and converts
-     * catalog servers into runnable VLESS/Trojan URIs.
-     */
-    private suspend fun fetchSealedCatalogUris(context: Context): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+    private suspend fun fetchSealedCatalogServers(context: Context): List<MamiServer> = withContext(Dispatchers.IO) {
         val host = discoverControlHost() ?: return@withContext emptyList()
         try {
             val bootRaw = context.assets.open("mami/catalog-bootstrap.json").bufferedReader().use { it.readText() }
@@ -162,7 +172,6 @@ object MamiEngine {
                 trustedKeys[kid] = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(spki))
             }
 
-            // 1. Register anonymous session token
             val regPayload = JSONObject().apply {
                 put("deviceId", deviceId(context))
                 put("client", JSONObject().apply {
@@ -197,7 +206,6 @@ object MamiEngine {
             }
             if (accessToken == null) return@withContext emptyList()
 
-            // 2. Request & open sealed catalog envelope (RSA-3072-OAEP-SHA256 + AES-256-GCM)
             val kpg = KeyPairGenerator.getInstance("RSA").apply { initialize(3072) }
             val kp = kpg.generateKeyPair()
             val pubDer = kp.public.encoded
@@ -263,29 +271,41 @@ object MamiEngine {
 
             val catObj = JSONObject(catalogPlain)
             val servers = catObj.optJSONArray("servers") ?: return@withContext emptyList()
-            val out = ArrayList<Pair<String, String>>()
+            val out = ArrayList<MamiServer>()
             for (i in 0 until servers.length()) {
                 val s = servers.optJSONObject(i) ?: continue
                 val sHost = s.optString("host")
                 val sPort = s.optInt("port", 443)
                 val sni = s.optString("sni", sHost)
+                val cc = s.optString("country", "GL").ifBlank { "GL" }
+                val name = s.optString("name", "$cc • $sHost")
                 val proto = s.optString("protocol")
-                when (proto) {
+                val (badge, uri) = when (proto) {
                     "vless-raw-reality" -> {
                         val r = s.optJSONObject("raw") ?: continue
-                        val uri = "vless://${r.optString("uuid")}@$sHost:$sPort?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$sni&fp=${r.optString("fingerprint", "chrome")}&pbk=${r.optString("publicKey")}&sid=${r.optString("shortId")}#Mami-Reality"
-                        out.add("$sHost:$sPort" to uri)
+                        "REALITY" to "vless://${r.optString("uuid")}@$sHost:$sPort?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$sni&fp=${r.optString("fingerprint", "chrome")}&pbk=${r.optString("publicKey")}&sid=${r.optString("shortId")}#Mami-Reality"
                     }
                     "vless-grpc-reality" -> {
                         val g = s.optJSONObject("grpc") ?: continue
-                        val uri = "vless://${g.optString("uuid")}@$sHost:$sPort?encryption=none&type=grpc&serviceName=${g.optString("serviceName")}&mode=multi&security=reality&sni=$sni&fp=${g.optString("fingerprint", "chrome")}&pbk=${g.optString("publicKey")}&sid=${g.optString("shortId")}#Mami-gRPC"
-                        out.add("$sHost:$sPort" to uri)
+                        "gRPC" to "vless://${g.optString("uuid")}@$sHost:$sPort?encryption=none&type=grpc&serviceName=${g.optString("serviceName")}&mode=multi&security=reality&sni=$sni&fp=${g.optString("fingerprint", "chrome")}&pbk=${g.optString("publicKey")}&sid=${g.optString("shortId")}#Mami-gRPC"
                     }
                     "trojan" -> {
-                        val uri = "trojan://${s.optString("password")}@$sHost:$sPort?security=tls&sni=$sni&fp=chrome#Mami-Trojan"
-                        out.add("$sHost:$sPort" to uri)
+                        "TROJAN" to "trojan://${s.optString("password")}@$sHost:$sPort?security=tls&sni=$sni&fp=chrome#Mami-Trojan"
                     }
+                    else -> continue
                 }
+                out.add(
+                    MamiServer(
+                        id = "sealed_${sHost}_$sPort",
+                        label = name,
+                        country = cc.uppercase(),
+                        host = sHost,
+                        port = sPort,
+                        protocolBadge = badge,
+                        uri = uri,
+                        fromSealed = true,
+                    )
+                )
             }
             out
         } catch (e: Exception) {
@@ -295,14 +315,107 @@ object MamiEngine {
     }
 
     /**
-     * Connects using the selected Mami method, racing real TCP/TLS reachability and returning a verified URI.
+     * Loads and live-probes the selectable server list for the currently chosen Mami method.
+     * Always populates `state.servers` (especially under AUTO «خودکار») so the user sees live nodes!
      */
+    suspend fun loadServers(context: Context, methodOverride: Method? = null) = withContext(Dispatchers.IO) {
+        val method = methodOverride ?: _state.value.selectedMethod
+        _state.update { it.copy(serversLoading = true, stepMessage = "در حال دریافت فهرست سرورهای «${method.titleFa}»...") }
+        try {
+            val collected = LinkedHashMap<String, MamiServer>()
+
+            // 1. Sealed official Mami catalog first (prioritized for AUTO & HIVE)
+            if (method == Method.AUTO || method == Method.HIVE || method == Method.SMART) {
+                for (s in fetchSealedCatalogServers(context)) {
+                    collected.putIfAbsent("${s.host}:${s.port}", s)
+                }
+            }
+
+            // 2. Fast-Pool verified multi-shard configs tailored by method
+            val pool = runCatching { MlmPoolClient.fetch(context) }.getOrDefault(emptyList())
+            val filtered = when (method) {
+                Method.HIVE -> pool.filter { it.uri.contains("security=reality", true) || it.protocol == "vless" }
+                Method.METEOR -> pool.filter { it.protocol in setOf("vless", "trojan") && it.country in setOf("DE", "NL", "FI", "SE", "GB", "FR", "US") }
+                Method.SMART -> pool.filter { it.uri.contains("type=ws", true) || it.uri.contains("type=xhttp", true) || it.uri.contains("type=grpc", true) }
+                Method.TIGER -> pool.filter { it.uri.contains("security=reality", true) || it.protocol == "ss" || it.protocol == "trojan" }
+                else -> pool
+            }.ifEmpty { pool }.take(45)
+
+            for (qn in filtered) {
+                val badge = when {
+                    qn.uri.contains("security=reality", true) -> "REALITY"
+                    qn.uri.contains("type=xhttp", true) -> "XHTTP"
+                    qn.uri.contains("type=ws", true) -> "WS-TLS"
+                    qn.uri.contains("type=grpc", true) -> "gRPC"
+                    else -> qn.protocol.uppercase()
+                }
+                val cc = qn.country.ifBlank { "GL" }.uppercase()
+                collected.putIfAbsent(
+                    "${qn.host}:${qn.port}",
+                    MamiServer(
+                        id = Integer.toHexString(qn.uri.hashCode()),
+                        label = "$cc • ${qn.host.take(22)}",
+                        country = cc,
+                        host = qn.host,
+                        port = qn.port,
+                        protocolBadge = badge,
+                        uri = qn.uri,
+                        fromSealed = false,
+                    )
+                )
+            }
+
+            val rawList = collected.values.toList()
+            // Live parallel TCP ping probe on top 30 entries so dead/obsolete servers sink & live rise
+            val measured = HashMap<String, Int>()
+            for (chunk in rawList.take(30).chunked(10)) {
+                val hits = coroutineScope {
+                    chunk.map { s ->
+                        async {
+                            val t0 = System.currentTimeMillis()
+                            try {
+                                Socket().use { sock -> sock.connect(InetSocketAddress(s.host, s.port), 1600) }
+                                s.id to (System.currentTimeMillis() - t0).toInt().coerceAtLeast(1)
+                            } catch (_: Exception) {
+                                s.id to -1
+                            }
+                        }
+                    }.awaitAll()
+                }
+                hits.forEach { (id, ms) -> measured[id] = ms }
+            }
+
+            val sorted = rawList.map { s ->
+                val ms = measured[s.id] ?: -1
+                s.copy(latencyMs = ms)
+            }.sortedWith(
+                compareBy<MamiServer> { if (it.fromSealed) 0 else 1 }
+                    .thenBy { if (it.latencyMs > 0) 0 else 1 }
+                    .thenBy { if (it.latencyMs > 0) it.latencyMs else Int.MAX_VALUE }
+            )
+
+            val aliveCount = sorted.count { it.latencyMs > 0 }
+            _state.update {
+                it.copy(
+                    serversLoading = false,
+                    servers = sorted,
+                    stepMessage = if (sorted.isNotEmpty())
+                        "${sorted.size} سرور دریافت شد ($aliveCount سرور زنده و پاسخگو)"
+                    else
+                        "سروری دریافت نشد؛ اتصال اینترنت را بررسی کرده و بروزرسانی کنید",
+                )
+            }
+        } catch (e: Exception) {
+            Log.d(TAG, "loadServers err: ${e.javaClass.simpleName}")
+            _state.update { it.copy(serversLoading = false, stepMessage = "خطا در دریافت لیست: ${e.javaClass.simpleName}") }
+        }
+    }
+
     suspend fun buildConnectUri(context: Context): String? = withContext(Dispatchers.IO) {
         val method = _state.value.selectedMethod
         _state.update { it.copy(busy = true, stepMessage = "در حال آماده‌سازی روش «${method.titleFa}»...") }
 
         try {
-            // Method 2: EXCLUSIVE -> Argo Authenticator v3 Bridge
             if (method == Method.EXCLUSIVE) {
                 _state.update { it.copy(stepMessage = "احراز هویت با پل اختصاصی...") }
                 val argo = ArgoEngine.connectBestOrTarget(context, null)
@@ -319,78 +432,28 @@ object MamiEngine {
                 }
             }
 
-            // Method 1: AUTO -> Try live sealed Mami catalog first
-            if (method == Method.AUTO) {
-                _state.update { it.copy(stepMessage = "بررسی فهرست امضاشدهٔ سرورهای مامی...") }
-                val sealed = fetchSealedCatalogUris(context)
-                if (sealed.isNotEmpty()) {
-                    val alive = raceHostUris(sealed.map { Triple(it.first.substringBefore(':'), it.first.substringAfter(':').toIntOrNull() ?: 443, it.second) })
-                    if (alive != null) {
-                        _state.update {
-                            it.copy(
-                                busy = false,
-                                lastServerLabel = "سرور رسمی مامی",
-                                lastLatencyMs = alive.second,
-                                stepMessage = "متصل به کاتالوگ مامی (${alive.second} ms)",
-                            )
-                        }
-                        return@withContext alive.first
-                    }
-                }
+            if (_state.value.servers.isEmpty()) {
+                loadServers(context, method)
             }
-
-            // Methods AUTO (fallback), HIVE, METEOR, SMART, TIGER -> Filter & race verified fast-pool nodes tailored to the method's transport profile
-            _state.update { it.copy(stepMessage = "سنجش موازی سرورهای روش «${method.titleFa}»...") }
-            val pool = MlmPoolClient.fetch(context)
-            val filtered = when (method) {
-                Method.HIVE -> pool.filter { it.uri.contains("security=reality", true) || it.protocol == "vless" }
-                Method.METEOR -> pool.filter { it.protocol in setOf("vless", "trojan") && it.country in setOf("DE", "NL", "FI", "SE", "GB", "FR") }
-                Method.SMART -> pool.filter { it.uri.contains("type=ws", true) || it.uri.contains("type=xhttp", true) || it.uri.contains("type=grpc", true) }
-                Method.TIGER -> pool.filter { it.uri.contains("security=reality", true) || it.protocol == "ss" || it.protocol == "trojan" }
-                else -> pool
-            }.ifEmpty { pool }.take(28)
-
-            val candidates = filtered.map { Triple(it.host, it.port, it.uri) }
-            val winner = raceHostUris(candidates)
-            if (winner != null) {
-                val matchedNode = filtered.firstOrNull { it.uri == winner.first }
-                val label = "${method.titleFa} • ${matchedNode?.country ?: "GLOBAL"}"
+            val best = _state.value.servers.firstOrNull { it.latencyMs > 0 }
+                ?: _state.value.servers.firstOrNull()
+            if (best != null) {
                 _state.update {
                     it.copy(
                         busy = false,
-                        lastServerLabel = label,
-                        lastLatencyMs = winner.second,
-                        stepMessage = "متصل به $label (${winner.second} ms)",
+                        lastServerLabel = best.label,
+                        lastLatencyMs = best.latencyMs,
+                        stepMessage = if (best.latencyMs > 0) "متصل به ${best.label} (${best.latencyMs} ms)" else "متصل به ${best.label}",
                     )
                 }
-                return@withContext winner.first
+                return@withContext best.uri
             }
 
-            _state.update { it.copy(busy = false, stepMessage = "سرور فعالی پاسخ نداد؛ روش دیگری را امتحان کنید.") }
+            _state.update { it.copy(busy = false, stepMessage = "سرور فعالی پاسخ نداد؛ بروزرسانی را بزنید یا روش دیگری امتحان کنید.") }
             null
         } catch (e: Exception) {
             _state.update { it.copy(busy = false, stepMessage = "خطا در اتصال مامی: ${e.javaClass.simpleName}") }
             null
         }
-    }
-
-    private suspend fun raceHostUris(items: List<Triple<String, Int, String>>): Pair<String, Int>? = coroutineScope {
-        for (chunk in items.chunked(10)) {
-            val hits = chunk.map { (host, port, uri) ->
-                async {
-                    if (host.isBlank() || port <= 0) return@async null
-                    val t0 = System.currentTimeMillis()
-                    try {
-                        Socket().use { s -> s.connect(InetSocketAddress(host, port), 1900) }
-                        uri to (System.currentTimeMillis() - t0).toInt()
-                    } catch (_: Exception) {
-                        null
-                    }
-                }
-            }.awaitAll().filterNotNull()
-            val best = hits.minByOrNull { it.second }
-            if (best != null) return@coroutineScope best
-        }
-        null
     }
 }

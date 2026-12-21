@@ -58,8 +58,8 @@
   --mv-s-1: 2px;  --mv-s-2: 4px;  --mv-s-3: 6px;  --mv-s-4: 8px;  --mv-s-5: 12px; --mv-s-6: 16px;
   --mv-s-7: 20px; --mv-s-8: 24px; --mv-s-9: 32px; --mv-s-10: 40px; --mv-s-11: 48px; --mv-s-12: 64px;
 
-  /* Radius. App icons use 22.5% of their side (see .mv-ic). */
-  --mv-r-xs: 4px; --mv-r-sm: 6px; --mv-r-md: 8px; --mv-r-lg: 10px; --mv-r-xl: 12px; --mv-r-2xl: 18px; --mv-r-pill: 999px;
+  /* HarmonyOS-inspired generous squircle corners & luminous depth. */
+  --mv-r-xs: 6px; --mv-r-sm: 10px; --mv-r-md: 12px; --mv-r-lg: 15px; --mv-r-xl: 18px; --mv-r-2xl: 24px; --mv-r-pill: 999px;
 
   /* Motion. Only transform/opacity animate; nothing loops on requestAnimationFrame. */
   --mv-d-1: 110ms; --mv-d-2: 170ms; --mv-d-3: 240ms; --mv-d-4: 380ms;
@@ -99,12 +99,12 @@
 :root,
 html[data-appearance="dark"] {
   color-scheme: dark;
-  --mv-desk: #090D16;
-  --mv-window: #111827;
-  --mv-surface: #0D1320;
-  --mv-surface-2: #141E30;
-  --mv-surface-3: #1B283E;
-  --mv-surface-4: #24344F;
+  --mv-desk: #070E1A;
+  --mv-window: #0D1729;
+  --mv-surface: #0A1424;
+  --mv-surface-2: #122038;
+  --mv-surface-3: #1A2C4A;
+  --mv-surface-4: #243A5E;
 
   --mv-label: rgba(255, 255, 255, .92);
   --mv-label-2: rgba(255, 255, 255, .64);
