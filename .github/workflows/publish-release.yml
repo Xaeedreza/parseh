@@ -7,6 +7,17 @@ on:
         description: 'Release tag'
         required: true
         default: 'v4.1.1-parseh'
+  workflow_run:
+    workflows:
+      - 'Build Parseh Android APKs (ARMv7 & ARMv8 & Universal)'
+      - 'Build Parseh v4.1.1 Windows Installer & Portable (Full Cores • x64 + ia32)'
+      - 'Build Parseh iOS IPA'
+      - 'Build Parseh macOS DMG & App (Apple Silicon arm64 + Intel x64)'
+    types: [completed]
+
+concurrency:
+  group: publish-parseh-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -14,6 +25,7 @@ permissions:
 
 jobs:
   publish-release:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     steps:
       - name: Fetch latest verified Parseh artifacts across Android, Windows, macOS & iOS
@@ -85,6 +97,10 @@ jobs:
             cp "$f" "release_assets/Parseh-${TAG}-iOS-unsigned.ipa"
           done
 
+          if [ -z "$(ls -A release_assets)" ]; then
+            echo "No release assets staged yet; skipping release update."
+            exit 0
+          fi
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -lh release_assets/
 
@@ -133,6 +149,10 @@ jobs:
           - **بررسی اصالت**: `SHA256SUMS.txt`
           EOF
 
+          if [ -z "$(ls -A release_assets 2>/dev/null)" ]; then
+            echo "No assets to publish."
+            exit 0
+          fi
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "$TAG" release_assets/* --repo "${{ github.repository }}" --clobber
             gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md --title "Parseh (پرسه) ${TAG}"
