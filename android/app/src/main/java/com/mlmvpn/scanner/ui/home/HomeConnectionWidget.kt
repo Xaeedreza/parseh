@@ -228,7 +228,7 @@ private fun Header(conn: WidgetLive.Conn, app: HomeApp?, compact: Boolean) {
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                app?.let { WidgetPainter.labelOf(it) } ?: "MLMVPN",
+                app?.let { WidgetPainter.labelOf(it) } ?: "Parseh",
                 color = Color.White, fontSize = if (compact) 15.sp else 17.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )

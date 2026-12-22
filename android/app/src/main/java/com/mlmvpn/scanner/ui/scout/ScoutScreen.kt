@@ -77,7 +77,7 @@ fun ScoutScreen(onBack: () -> Unit, onOpen: (String) -> Unit, visible: Boolean =
     if (!visible) return
     val run = ui.run
     val openDetails: (String) -> Unit = { details = it }
-    IosScreen(largeTitle = "MLM Scout", onBack = onBack, trailing = {
+    IosScreen(largeTitle = "Parseh Scout", onBack = onBack, trailing = {
         TextButton(onClick = { coverage = true }) { Text(tr("پوشش", "Coverage"), color = Ios.Blue) }
     }) {
         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -180,7 +180,7 @@ fun ScoutScreen(onBack: () -> Unit, onOpen: (String) -> Unit, visible: Boolean =
         }) { Text(tr("قطع موقت و شروع", "Pause and start")) } },
         dismissButton = { TextButton(onClick = { confirm = null }) { Text(tr("انصراف", "Cancel")) } },
     ) }
-    message?.let { value -> ScoutDialog(tr("MLM Scout", "MLM Scout"), { message = null }) { Text(value) } }
+    message?.let { value -> ScoutDialog(tr("Parseh Scout", "Parseh Scout"), { message = null }) { Text(value) } }
     if (showHistory) ScoutDialog(tr("سابقهٔ بررسی‌ها", "History"), { showHistory = false }) {
         if (ui.running) Text(tr("برای مشاهدهٔ بررسی قبلی، ابتدا بررسی جاری را متوقف کنید.", "Stop the current check before viewing history."))
         history.forEach { previous -> TextButton(enabled = !ui.running, onClick = { ScoutEngine.show(previous); showHistory = false }) {

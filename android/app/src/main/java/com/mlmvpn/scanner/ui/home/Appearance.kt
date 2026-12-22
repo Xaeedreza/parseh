@@ -29,7 +29,7 @@ object Appearance {
     private const val KEY_TEXT_SCALE_AUTO = "app_text_scale_auto"
     private const val KEY_LABEL_SCALE = "home_label_scale"
     private const val KEY_HOME_WIDGET = "home_connection_widget"
-    private const val KEY_COCKPIT_MODE = "parseh_cockpit_mode_v1"
+    private const val KEY_COCKPIT_MODE = "parseh_harmony_os_v41"
 
     /** Percent. 100 is the size the grid picks for itself from the space available. */
     const val SCALE_MIN = 60

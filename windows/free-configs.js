@@ -108,7 +108,7 @@ function endpointKey(outbound) {
 }
 
 /** Country flag + a short label, taken from the config's own name when it has one. */
-const BRAND = '@mlmvpn';
+const BRAND = '@parseh';
 
 function labelOf(uri) {
     const hash = uri.indexOf('#');

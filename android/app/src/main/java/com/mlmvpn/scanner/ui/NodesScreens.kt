@@ -96,13 +96,13 @@ fun nodeBadge(node: VpnNode): Pair<String, Color> {
     val isFree = node.engineType == "Manual" &&
         node.groupTitle == com.mlmvpn.scanner.engines.freeconfig.FreeConfigEngine.GROUP_NAME
     return when {
-        node.id.startsWith("default_mlmvpn") -> "MLMVPN" to Ios.Green
+        node.id.startsWith("default_mlmvpn") -> "Parseh" to Ios.Green
         isSni -> "SNI" to Ios.Teal
         isMitm -> S(R.string.fronting) to Ios.Teal
         isFree -> S(R.string.free) to Ios.Purple
         node.engineType == "EDG" -> "EDG" to Ios.Indigo
         node.engineType == "NHN" -> "NHN" to Ios.Green
-        node.engineType == "MLM" -> "MLM" to Ios.Purple
+        node.engineType == "MLM" -> "Parseh" to Ios.Purple
         node.engineType == "SPD" -> "Spider" to Ios.Pink
         node.engineType == "NTR" -> "Netra" to Ios.Purple
         node.engineType == "GZG" -> "Gozargah" to Ios.Teal

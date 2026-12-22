@@ -1216,7 +1216,7 @@ class MyVpnService : VpnService() {
             val dnsOnly = routeProfile == GAME_ROUTE_DNS_ONLY || split
 
             val builder = Builder()
-                .setSession("Cloudflare VPN")
+                .setSession("Parseh VPN")
                 .addAddress("10.0.0.2", 32)
             if (split) {
                 // SPLIT = DNS_ONLY plus a handful of /32s: the sign-in hosts the booster proved

@@ -607,19 +607,19 @@ suspend fun installCaCertificate(context: android.content.Context) {
         val resolver = context.contentResolver
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val values = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "MLMVPN_CA.crt")
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "Parseh_CA.crt")
                 put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/x-x509-ca-cert")
                 put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
             }
             val sel = "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME}=?"
-            resolver.delete(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, sel, arrayOf("MLMVPN_CA.crt"))
+            resolver.delete(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, sel, arrayOf("Parseh_CA.crt"))
             val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             uri?.let { u ->
                 resolver.openOutputStream(u)?.use { out -> out.write(caFile.readBytes()) }
             }
         } else {
             val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-            val exportedCert = java.io.File(downloadsDir, "MLMVPN_CA.crt")
+            val exportedCert = java.io.File(downloadsDir, "Parseh_CA.crt")
             caFile.copyTo(exportedCert, overwrite = true)
             android.media.MediaScannerConnection.scanFile(context, arrayOf(exportedCert.absolutePath), arrayOf("application/x-x509-ca-cert"), null)
         }

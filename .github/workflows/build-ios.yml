@@ -49,10 +49,10 @@ jobs:
             CODE_SIGN_IDENTITY=""
           mkdir -p build/Payload
           cp -r build/Parseh.xcarchive/Products/Applications/MLMVPNApp.app build/Payload/Parseh.app
-          cd build && zip -r Parseh-4.0.0-iOS-unsigned.ipa Payload
+          cd build && zip -r Parseh-4.1.0-iOS-unsigned.ipa Payload
 
       - name: Upload Parseh iOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Parseh-iOS-IPA
-          path: ios/build/Parseh-4.0.0-iOS-unsigned.ipa
+          path: ios/build/Parseh-4.1.0-iOS-unsigned.ipa

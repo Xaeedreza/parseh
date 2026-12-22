@@ -296,7 +296,7 @@ class OpenVpnService : VpnService() {
 
         @Keep fun configureTun(operation: String, value: Int): Boolean = runCatching {
             when (operation) {
-                "new" -> { builder = Builder().setSession("MLMVPN OpenVPN").setBlocking(false); true }
+                "new" -> { builder = Builder().setSession("Parseh OpenVPN").setBlocking(false); true }
                 // The server's value, unless the user set OpenVPN's MTU (or the app-wide one) in Settings.
                 "mtu" -> {
                     val ns = com.mlmvpn.scanner.utils.NetworkSettings

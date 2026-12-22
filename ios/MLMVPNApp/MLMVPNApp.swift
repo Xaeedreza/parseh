@@ -43,6 +43,8 @@ public struct MainTabRootView: View {
                     Label("کلودفلر", systemImage: "cloud.fill")
                 }
         }
-        .tint(SovereignTheme.amberGlow)
+        .tint(SovereignTheme.roseGold)
+        .toolbarBackground(Color(red: 0.04, green: 0.08, blue: 0.14).opacity(0.95), for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 }

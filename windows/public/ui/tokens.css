@@ -131,13 +131,13 @@ html[data-appearance="dark"] {
   --mv-teal-ink: #64D2FF;  --mv-purple-ink: #D48CF7; --mv-blue-ink: #409CFF; --mv-indigo-ink: #8F8CFF;
   --mv-pink-ink: #FF6482;
 
-  --mv-mat-thin: rgba(46, 46, 52, .74);
-  --mv-mat-regular: rgba(38, 38, 43, .80);
-  --mv-mat-thick: rgba(30, 30, 36, .46);
+  --mv-mat-thin: rgba(20, 32, 54, .76);
+  --mv-mat-regular: rgba(15, 25, 44, .84);
+  --mv-mat-thick: rgba(10, 18, 34, .68);
 
-  --mv-hair: inset 0 0 0 .5px rgba(255, 255, 255, .12);
-  --mv-e1: 0 1px 2px rgba(0, 0, 0, .5), inset 0 0 0 .5px rgba(255, 255, 255, .08);
-  --mv-e2: 0 8px 22px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(0, 0, 0, .7), inset 0 0 0 .5px rgba(255, 255, 255, .10);
+  --mv-hair: inset 0 0 0 .8px rgba(255, 255, 255, .16);
+  --mv-e1: 0 2px 6px rgba(0, 0, 0, .48), inset 0 .8px 0 rgba(255, 255, 255, .18);
+  --mv-e2: 0 10px 26px rgba(0, 0, 0, .52), 0 0 0 .6px rgba(0, 229, 216, .16), inset 0 .8px 0 rgba(255, 255, 255, .20);
   --mv-e3: 0 12px 30px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(0, 0, 0, .75), inset 0 0 0 .5px rgba(255, 255, 255, .10);
   --mv-e4: 0 24px 70px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(0, 0, 0, .8), inset 0 0 0 .5px rgba(255, 255, 255, .12);
   --mv-e5: 0 32px 96px rgba(0, 0, 0, .7), 0 0 0 .5px rgba(0, 0, 0, .85), inset 0 0 0 .5px rgba(255, 255, 255, .12);

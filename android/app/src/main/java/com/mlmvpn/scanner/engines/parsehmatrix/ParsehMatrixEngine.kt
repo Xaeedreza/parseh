@@ -353,7 +353,7 @@ object ParsehMatrixEngine {
 
         return MatrixNode(
             id = Integer.toHexString(u.hashCode()),
-            title = cfg.name.ifBlank { "${cfg.address}:${cfg.port}" }.take(44),
+            title = cfg.name.ifBlank { "${cfg.address}:${cfg.port}" }.replace(Regex("(?i)(mlmvpn|mlm[_ -]?vpn|@mlmvpn)"), "Parseh").take(44),
             protocolBadge = badge,
             filterKind = kind,
             host = cfg.address,

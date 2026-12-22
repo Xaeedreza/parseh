@@ -1,4 +1,4 @@
-name: Build Parseh v4.0.0 Windows Installer & Portable (Full Cores • x64 + ia32)
+name: Build Parseh v4.1.0 Windows Installer & Portable (Full Cores • x64 + ia32)
 
 on:
   push:
@@ -110,7 +110,7 @@ jobs:
           }
           Write-Host "ALL $($required.Count) REQUIRED WINDOWS CORES VERIFIED!"
 
-      - name: Build Parseh v4.0.0 Windows Setup & Portable EXE (x64 & ia32)
+      - name: Build Parseh v4.1.0 Windows Setup & Portable EXE (x64 & ia32)
         working-directory: windows
         run: npx electron-builder --win --publish never
 

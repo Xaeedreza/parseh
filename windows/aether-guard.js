@@ -33,8 +33,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const RULE_PREFIX = 'MLMVPN-AE';
-const GROUP = 'MLMVPN Aether';
+const RULE_PREFIX = 'Parseh-AE';
+const GROUP = 'Parseh Aether';
 
 const HOME_DIR = path.join(os.homedir(), '.mlmvpn');
 const STATE_FILE = path.join(HOME_DIR, 'aether-guard-state.json');

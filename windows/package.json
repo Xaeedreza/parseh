@@ -1,6 +1,6 @@
 {
   "name": "parseh",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Parseh (پرسه) — Multi-engine anti-censorship & default anti-sanction suite for Windows & macOS",
   "main": "main.js",
   "scripts": {
@@ -93,7 +93,7 @@
     },
     "dmg": {
       "artifactName": "Parseh-${version}-macOS-${arch}.${ext}",
-      "title": "Parseh 4.0.0"
+      "title": "Parseh 4.1.0"
     },
     "nsis": {
       "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",

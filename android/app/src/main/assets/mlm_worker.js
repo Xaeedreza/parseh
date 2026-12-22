@@ -10057,7 +10057,7 @@ Commercial support is available at
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLMVPN — تنظیم رمز</title>
+    <title>پرسه — تنظیم رمز</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script>
@@ -10134,7 +10134,7 @@ Commercial support is available at
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLMVPN — ورود</title>
+    <title>پرسه — ورود</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script>
@@ -10151,7 +10151,7 @@ Commercial support is available at
 </head>
 <body class="bg-gray-50 text-gray-900 dark:bg-amoled-bg dark:text-zinc-100 min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-amoled-card border border-gray-200 dark:border-amoled-border rounded-2xl shadow-xl p-6">
-        <h2 class="text-2xl font-black mb-1 text-center text-blue-600 dark:text-blue-400" dir="ltr">MLMVPN</h2>
+        <h2 class="text-2xl font-black mb-1 text-center text-blue-600 dark:text-blue-400" dir="ltr">Parseh</h2>
         <p class="text-sm text-gray-500 dark:text-gray-400 text-center mb-6">برای دسترسی به پنل مدیریت، رمز عبور خود را وارد کنید.</p>
         
         <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -10201,7 +10201,7 @@ Commercial support is available at
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLMVPN - Admin Panel</title>
+    <title>Parseh - Admin Panel</title>
     <script>
         const originalWarn = console.warn;
         console.warn = (...args) => {
@@ -10305,7 +10305,7 @@ Commercial support is available at
                     </svg>
                 </div>
                 <div>
-                    <div style="font-size:16px;font-weight:800;color:#e8eaed;letter-spacing:-0.3px;" dir="ltr">MLMVPN</div>
+                    <div style="font-size:16px;font-weight:800;color:#e8eaed;letter-spacing:-0.3px;" dir="ltr">Parseh</div>
                     <div style="font-size:10px;color:#9aa0a6;font-weight:500;">Admin Panel</div>
                 </div>
                 <span style="font-size:10px;padding:2px 8px;background:rgba(138,180,248,0.12);color:#8ab4f8;border:1px solid rgba(138,180,248,0.25);border-radius:20px;font-weight:700;" dir="ltr">v1.0</span>
@@ -10473,12 +10473,12 @@ Commercial support is available at
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8ab4f8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
                 <div>
-                    <div style="font-size:13px;font-weight:800;color:#e8eaed;" dir="ltr">MLMVPN</div>
+                    <div style="font-size:13px;font-weight:800;color:#e8eaed;" dir="ltr">Parseh</div>
                     <div style="font-size:10px;color:#9aa0a6;">Multi Layer Multiplexer</div>
                 </div>
             </div>
             <div style="font-size:11px;color:#5f6368;text-align:center;flex-grow:1;">
-                ساخته شده با محبت برای ایرانیان &nbsp;|&nbsp; MLMVPN &copy; 2026
+                ساخته شده با محبت برای ایرانیان &nbsp;|&nbsp; Parseh &copy; 2026
             </div>
             <div style="display:flex;align-items:center;gap:14px;">
                 <!-- Telegram -->
@@ -11674,7 +11674,7 @@ Commercial support is available at
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLMVPN - Pro Dashboard</title>
+    <title>Parseh - Pro Dashboard</title>
     <script src="https://cdn.tailwindcss.com"><\/script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
     <script>
@@ -11793,7 +11793,7 @@ Commercial support is available at
                         </svg>
                     </div>
                 </div>
-                <h1 class="text-2xl font-black text-white tracking-tight mb-1 relative z-10">MLMVPN</h1>
+                <h1 class="text-2xl font-black text-white tracking-tight mb-1 relative z-10">Parseh</h1>
                 <p id="display-username" class="text-sm text-google-muted font-mono mb-6 relative z-10"></p>
 
                 <!-- Status Badge -->

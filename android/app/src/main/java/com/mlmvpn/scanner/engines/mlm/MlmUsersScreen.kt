@@ -276,7 +276,7 @@ fun MlmUserCard(
                                 val engineNodes = configs.mapIndexed { index, uri ->
                                     com.mlmvpn.scanner.models.VpnNode(
                                         id = "mlm_${account.id}_${user.username}_$index",
-                                        name = java.net.URLDecoder.decode(uri.substringAfterLast("#", "MLM ${user.username}"), "UTF-8"),
+                                        name = java.net.URLDecoder.decode(uri.substringAfterLast("#", "Parseh ${user.username}"), "UTF-8"),
                                         uri = uri,
                                         type = if (uri.startsWith("vless")) "vless" else "trojan",
                                         engineType = "MLM"

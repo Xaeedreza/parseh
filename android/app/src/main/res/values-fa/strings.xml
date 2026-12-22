@@ -125,7 +125,7 @@
     <string name="scanner_copy_ips_button">کپی آی‌پی‌ها</string>
     <string name="scanner_vpn_active_warning">اخطار VPN فعال</string>
     <string name="scanner_vpn_active_desc">یک VPN فعال روی سیستم شما شناسایی شد. برای تست دقیق (Real Delay)، ترافیک باید مستقیماً از طریق اینترنت شما عبور کند.\nلطفاً برای ادامه تست VPN فعلی را خاموش کنید.</string>
-    <string name="scanner_turn_off_vpn_and_scan">خاموش کردن MLMVPN و اسکن</string>
+    <string name="scanner_turn_off_vpn_and_scan">خاموش کردن پرسه و اسکن</string>
     <string name="scanner_understood">متوجه شدم</string>
     <string name="scanner_cancel">انصراف</string>
     <string name="scanner_test_archive_ips_health">تست سلامت آی‌پی‌های آرشیو</string>
@@ -1200,7 +1200,7 @@
     <string name="minutes_ago"> دقیقه پیش</string>
     <string name="mlm_account_not_found">اکانت MLM یافت نشد!</string>
     <string name="mlm_gateway">گیت‌وی MLM</string>
-    <string name="mlmvpn_private_list">لیست اختصاصی MLMVPN · </string>
+    <string name="mlmvpn_private_list">لیست اختصاصی پرسه · </string>
     <string name="months_ago"> ماه پیش</string>
     <string name="move_configs_to_the_connection_page">انتقال %1$s کانفیگ به صفحهٔ اتصال</string>
     <string name="my_list">فهرست من</string>
@@ -1768,7 +1768,7 @@
     <string name="save_and_fetch">ذخیره و دریافت</string>
     <string name="save_as_a_file">ذخیره به‌صورت فایل</string>
     <string name="save_as_a_file_the_file_is">«ذخیره به‌صورت فایل» استفاده کنید — فایل عیناً و کامل نوشته می‌شود. </string>
-    <string name="saved_to_your_downloads_folder_mlmvpn_relay">فایل در پوشهٔ دانلودها ذخیره شد: MLMVPN_relay.gs</string>
+    <string name="saved_to_your_downloads_folder_mlmvpn_relay">فایل در پوشهٔ دانلودها ذخیره شد: Parseh_relay.gs</string>
     <string name="scan_qr">اسکن QR</string>
     <string name="scan_the_config_s_qr_code">کد QR کانفیگ را اسکن کنید</string>
     <string name="scanner">اسکنر · </string>
@@ -2522,7 +2522,7 @@
     <string name="manual_2">دستی</string>
     <string name="means_throwing_away_the_very_thing_that">یعنی دور ریختن همان چیزی که مشکل را نشان می‌دهد.</string>
     <string name="medium_2">متوسط</string>
-    <string name="mlmvpn_private_list_2">لیست اختصاصی MLMVPN</string>
+    <string name="mlmvpn_private_list_2">لیست اختصاصی پرسه</string>
     <string name="myself_you_can_leave_it_at_any">را انجام می‌دهم؛ هر جا خواستید می‌توانید رهایش کنید.</string>
     <string name="network_filtering_a_job_for_the_vpn">فیلتر شبکه‌ای (کار VPN، نه این بخش)</string>
     <string name="no_bridge_straight_to_the_tor_network">بدون پل، مستقیم به شبکهٔ تور. برای شبکه‌ای که تور را نبسته باشد</string>
@@ -4994,7 +4994,7 @@
     <string name="settings_crash_auto_desc">وقتی برنامه به‌خاطر خطا بسته شود، خود خطا و مدل دستگاه برای سازنده فرستاده می‌شود؛ هیچ چیزی از کانفیگ‌ها یا ترافیک شما.</string>
     <!-- FLUX -->
     <string name="flux_title_short">FLUX</string>
-    <string name="flux_title">موتور FLUX ام‌ال‌ام</string>
+    <string name="flux_title">موتور FLUX پرسه</string>
     <string name="flux_country">کشور</string>
     <string name="flux_country_auto">خودکار</string>
     <string name="flux_country_here">روی این شبکه کار می‌کند</string>
@@ -5745,7 +5745,7 @@
     <string name="gereh_wipe_remove">حذف کامل گره</string>
     <string name="gereh_wipe_clear_info">همهٔ پیام‌ها، عکس‌ها، ویدیوها و فایل‌های گره از این گوشی پاک می‌شود، با پست‌های کانال‌های تلگرامی که در گره دنبال می‌کنی. حساب، مخاطبان، گروه‌ها و کانال‌هایت خالی می‌مانند، و کانال و گروه رسمی پست‌هایشان را دارند. برگشت ندارد.</string>
     <string name="gereh_wipe_account_info">این گوشی اول از همهٔ گروه‌ها و کانال‌هایت بیرون می‌رود (اعضا می‌بینند)، بعد همه‌چیز گره روی آن پاک می‌شود: حساب، مخاطبان، پیام‌ها و فایل‌ها. گره سرور ندارد، پس حسابت همین است؛ مخاطبانت کارت قدیمی‌ات را نگه می‌دارند. با باز کردن دوبارهٔ گره، حساب تازه ساخته می‌شود. برگشت ندارد.</string>
-    <string name="gereh_wipe_remove_info">مثل حذف حساب، و گره هم از MLMVPN بیرون می‌رود: نه کاشی، نه اعلان، نه کار در پس‌زمینه، مثل اینکه MLMVPN اصلاً گره نداشته. فایل‌های برنامهٔ گره (حدود ۳۶ مگابایت) جزو خود اپ نصب‌شده است و اندروید اجازهٔ پاک کردنشان را به اپ نمی‌دهد. از تنظیمات › «بازگرداندن گره» برمی‌گردد.</string>
+    <string name="gereh_wipe_remove_info">مثل حذف حساب، و گره هم از پرسه بیرون می‌رود: نه کاشی، نه اعلان، نه کار در پس‌زمینه، مثل اینکه پرسه اصلاً گره نداشته. فایل‌های برنامهٔ گره (حدود ۳۶ مگابایت) جزو خود اپ نصب‌شده است و اندروید اجازهٔ پاک کردنشان را به اپ نمی‌دهد. از تنظیمات › «بازگرداندن گره» برمی‌گردد.</string>
     <string name="gereh_wipe_yes">پاک کن</string>
     <string name="gereh_wipe_no">انصراف</string>
     <string name="gereh_wipe_clearing">در حال پاک کردن دادهٔ گره…</string>

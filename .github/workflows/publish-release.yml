@@ -1,4 +1,4 @@
-name: Publish Parseh v4.0.0 Multi-Platform Release (Android • Windows • macOS • iOS)
+name: Publish Parseh v4.1.0 Multi-Platform Release (Android • Windows • macOS • iOS)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'v4.0.0-parseh'
+        default: 'v4.1.0-parseh'
 
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p staging release_assets
-          TAG="${{ github.event.inputs.tag || 'v4.0.0-parseh' }}"
+          TAG="${{ github.event.inputs.tag || 'v4.1.0-parseh' }}"
 
           fetch_latest() {
             local art_name="$1" out_sub="$2"
@@ -92,11 +92,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ github.event.inputs.tag || 'v4.0.0-parseh' }}"
+          TAG="${{ github.event.inputs.tag || 'v4.1.0-parseh' }}"
           cat << 'EOF' > notes.md
-          # پرسه — Parseh v4.0.0 (اندروید • ویندوز • macOS • iOS)
+          # پرسه — Parseh v4.1.0 (HarmonyOS Edition • اندروید • iOS • ویندوز • macOS)
 
-          نسخهٔ جامع **پرسه ۴.۰** با بازطراحی **HarmonyOS / Huawei OS**، آیکون جدید **Liquid Glass 2026**، بسته‌بندی کامل ۱۰۰٪ هسته‌های ویندوز، رفع خطای هستهٔ تور/سایفون در اندروید، اتصال چندپل (۲پل و ۳پل)، مرکز DNS هوشمند، صفحهٔ یکپارچهٔ ثبت‌نام سرویس‌ها و دریافت ضد‌فیلتر زندهٔ سرورها حتی بدون فیلترشکن.
+          نسخهٔ **۴.۱ پرسه** با **تجربهٔ واقعی HarmonyOS / Huawei OS** (پوشه‌های بزرگ هوشمند ۲×۲ با اجرای مستقیم، ویجت‌های زنده، کنترل‌سنتر، داک قابل شخصی‌سازی و **منوی تنظیمات سریع با لمس طولانی روی هر ابزار**)، **تغییر کامل نام کانفیگ‌ها و پنل‌ها از MLM به Parseh / پرسه**، و **موتور بهینه‌سازی بی‌صدای اپراتور (Adaptive ISP & WARP Tuner)** ویژهٔ خطوط سخت‌گیر مثل مخابرات (TCI).
 
           ---
 

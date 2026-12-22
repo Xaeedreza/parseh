@@ -178,7 +178,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                             .padding(horizontal = 10.dp, vertical = 3.dp),
                     ) {
                         Text(
-                            text = "4.0",
+                            text = "OS 4.1",
                             color = HarmonyPalette.Turquoise,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,

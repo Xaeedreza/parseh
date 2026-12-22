@@ -124,7 +124,7 @@
     <string name="scanner_copy_ips_button">Copy IPs</string>
     <string name="scanner_vpn_active_warning">Active VPN Warning</string>
     <string name="scanner_vpn_active_desc">An active VPN was detected on your system. For accurate tests (Real Delay), traffic must bypass VPN.\nPlease turn off the current VPN to continue testing.</string>
-    <string name="scanner_turn_off_vpn_and_scan">Turn off MLMVPN &amp; Scan</string>
+    <string name="scanner_turn_off_vpn_and_scan">Turn off Parseh &amp; Scan</string>
     <string name="scanner_understood">Understood</string>
     <string name="scanner_cancel">Cancel</string>
     <string name="scanner_test_archive_ips_health">Test Archive IPs Health</string>
@@ -1208,7 +1208,7 @@
     <string name="minutes_ago"> minutes ago</string>
     <string name="mlm_account_not_found">MLM account not found!</string>
     <string name="mlm_gateway">Parseh Gateway</string>
-    <string name="mlmvpn_private_list">MLMVPN private list · </string>
+    <string name="mlmvpn_private_list">Parseh private list · </string>
     <string name="months_ago"> months ago</string>
     <string name="move_configs_to_the_connection_page">Move %1$s configs to the connection page</string>
     <string name="my_list">My list</string>
@@ -1268,7 +1268,7 @@
     <string name="panel_installed_now_i_will_fetch_the">Panel installed. Now I will fetch the configs from it, and then we go </string>
     <string name="panels_have_configs">%1$s panels have configs</string>
     <string name="pick_a_country_and_tap_quick_scan">Pick a country and tap “Quick scan”. “Scan all servers” tests every server in that </string>
-    <string name="pick_a_server_in_mlm_gateway_first">Pick a server in “MLM Gateway” first</string>
+    <string name="pick_a_server_in_mlm_gateway_first">Pick a server in “Parseh Gateway” first</string>
     <string name="pick_a_server_in_the_gateway_first">Pick a server in the gateway first</string>
     <string name="pick_the_region_you_usually_play_on">Pick the region you usually play on. The boost measures the route to that region\'s </string>
     <string name="ping">Ping</string>
@@ -1776,7 +1776,7 @@
     <string name="save_and_fetch">Save and fetch</string>
     <string name="save_as_a_file">Save as a file</string>
     <string name="save_as_a_file_the_file_is">“Save as a file” — the file is written out exactly and in full. </string>
-    <string name="saved_to_your_downloads_folder_mlmvpn_relay">Saved to your Downloads folder: MLMVPN_relay.gs</string>
+    <string name="saved_to_your_downloads_folder_mlmvpn_relay">Saved to your Downloads folder: Parseh_relay.gs</string>
     <string name="scan_qr">Scan QR</string>
     <string name="scan_the_config_s_qr_code">Scan the config\'s QR code</string>
     <string name="scanner">Scanner · </string>
@@ -2826,7 +2826,7 @@
     <string name="no_tutorial_matched_that_phrase_the_search">No tutorial matched that phrase. The search covers both titles and tutorial text, </string>
     <string name="nothing_is_wrong_this_method_was_only">Nothing is wrong; this method was only ever for the browser. Since Android 7, Android does not let ordinary apps trust user-installed certificates — so YouTube, Instagram and the rest never see this certificate and will not work. That is Android\'s own restriction and no app can get around it without root. Open the sites in Chrome; if you want the apps themselves to work, use the cloud panel configs or the Iran configs.</string>
     <string name="numbers_1_to_6_are_built_on">Numbers 1 to 6 are built on an older version of the Serverless project, and 7 and 8 are the new one (v48), added completely unchanged. The only difference between 7 and 8 is the interval between the fragments sent (8 is for networks that object to short intervals). If they will not connect, check the local port first: these configs only work on port `10808` and we deliberately left them untouched. Inside the Iran configs folder, a red warning is shown if your port is wrong.</string>
-    <string name="on_the_home_screen_an_icon_named">On the home screen, an icon named “MLM Gateway”. It has not changed at all and everything it does is still there. If you cannot find it, you may have moved it yourself.</string>
+    <string name="on_the_home_screen_an_icon_named">On the home screen, an icon named “Parseh Gateway”. It has not changed at all and everything it does is still there. If you cannot find it, you may have moved it yourself.</string>
     <string name="quick_connect_is_one_of_the_home">Quick Connect is one of the home screen icons: a ready-made list of thousands of public servers the app downloads itself. It needs no account, no panel to build and no config to enter. It differs from the cloud panel in that there the server is your own, on your own Cloudflare account (steadier, but you have to deploy it once), while here the servers are public and shared (instant, but their quality is not guaranteed). The full guide is in the tutorials, number 18.</string>
     <string name="quick_connect_the_ready_made_server_list">Quick Connect — the ready-made server list and choosing a country</string>
     <string name="s_0_9_s">^\\s*([۰-۹0-9]+)[.)\\-]\\s*(.*)$</string>
@@ -2850,7 +2850,7 @@
     <string name="what_is_quick_connect_and_how_does">What is “Quick Connect” and how does it differ from the other sections?</string>
     <string name="what_is_the_local_port_in_settings">What is the “local port” in settings, and what number should I use?</string>
     <string name="where_do_the_mythological_config_names_come">Where do the mythological config names come from?</string>
-    <string name="where_is_the_mlm_gateway_vpn_gate">Where is the MLM Gateway (VPN Gate)?</string>
+    <string name="where_is_the_mlm_gateway_vpn_gate">Where is the Parseh Gateway (VPN Gate)?</string>
     <string name="which_mode_should_i_use_for_what">Which mode should I use for what?</string>
     <string name="while_installing_the_certificate_i_get_couldn">While installing the certificate I get “Couldn\'t install CA certificates … from null”. What do I do?</string>
     <string name="why_are_videos_and_bots_slow_to">Why are videos and bots slow to load in Telegram or Instagram even though I am connected?</string>
@@ -5753,7 +5753,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="gereh_wipe_remove">Remove Gereh completely</string>
     <string name="gereh_wipe_clear_info">Every message, photo, video and file in Gereh is deleted from this phone, with the posts of the Telegram channels you follow there. Your account, contacts, groups and channels stay, empty, and the official channel and group keep their posts. This cannot be undone.</string>
     <string name="gereh_wipe_account_info">This phone first leaves all your groups and channels (their members see it), then everything of Gereh on it is deleted: account, contacts, messages and files. Gereh has no server, so this is your whole account; your contacts keep your old card. Opening Gereh again makes a new account. This cannot be undone.</string>
-    <string name="gereh_wipe_remove_info">Like deleting the account, and Gereh is taken out of MLMVPN: no tile, no notifications, nothing in the background, as if MLMVPN never had it. Gereh\'s program files (about 36 MB) are part of the installed app, and Android does not let an app delete those. Settings › Bring Gereh back returns it.</string>
+    <string name="gereh_wipe_remove_info">Like deleting the account, and Gereh is taken out of Parseh: no tile, no notifications, nothing in the background, as if MLMVPN never had it. Gereh\'s program files (about 36 MB) are part of the installed app, and Android does not let an app delete those. Settings › Bring Gereh back returns it.</string>
     <string name="gereh_wipe_yes">Delete</string>
     <string name="gereh_wipe_no">Cancel</string>
     <string name="gereh_wipe_clearing">Clearing Gereh\'s data…</string>

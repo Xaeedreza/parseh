@@ -213,7 +213,7 @@ function buildPacScript(cfg = getConfig()) {
   const domains = getEffectiveDomains(cfg);
   const rulesJson = JSON.stringify(domains);
   const proxyTarget = `PROXY 127.0.0.1:${LOCAL_PROXY_PORT}; DIRECT`;
-  return `// MLMVPN Sovereign Zero-VPN Cloudflare Edge Pass PAC
+  return `// Parseh Sovereign Zero-VPN Cloudflare Edge Pass PAC
 var BYPASS_DOMAINS = ${rulesJson};
 function hostMatches(host, rule) {
   if (!host || !rule) return false;
@@ -612,7 +612,7 @@ function startMicroProxyServer() {
           });
         }
 
-        clientSock.write('HTTP/1.1 200 Connection Established\r\nProxy-Agent: MLMVPN-CF-EdgePass\r\n\r\n');
+        clientSock.write('HTTP/1.1 200 Connection Established\r\nProxy-Agent: Parseh-CF-EdgePass\r\n\r\n');
         if (head && head.length) remoteSock.write(head);
         remoteSock.on('data', (chunk) => { stats.bytesIn += chunk.length; });
         clientSock.on('data', (chunk) => { stats.bytesOut += chunk.length; });

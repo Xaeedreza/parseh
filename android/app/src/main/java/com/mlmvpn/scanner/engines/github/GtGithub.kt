@@ -53,7 +53,7 @@ object GtGithub {
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
-            .header("User-Agent", "MLM-VPN-App")
+            .header("User-Agent", "Parseh-VPN-App")
             .method(method, when {
                 body != null -> body.toString().toRequestBody(JSON_TYPE)
                 method == "POST" || method == "PUT" -> "".toRequestBody(null)
@@ -129,7 +129,7 @@ object GtGithub {
     fun identify(token: String): Identity {
         val req = Request.Builder().url("$API/user")
             .header("Authorization", "Bearer $token").header("Accept", "application/vnd.github+json")
-            .header("X-GitHub-Api-Version", "2022-11-28").header("User-Agent", "MLM-VPN-App").build()
+            .header("X-GitHub-Api-Version", "2022-11-28").header("User-Agent", "Parseh-VPN-App").build()
         http.newCall(req).execute().use { res ->
             val d = try { JSONObject(res.body?.string().orEmpty()) } catch (_: Exception) { JSONObject() }
             if (!res.isSuccessful) throw GhError(d.optString("message").ifBlank { "GitHub API error (${res.code})" }, res.code)
@@ -149,7 +149,7 @@ object GtGithub {
             if (e.status != 404) throw e
             gh(token, "POST", "/user/repos", JSONObject()
                 .put("name", REPO_NAME).put("private", true).put("auto_init", true)
-                .put("description", "MLMVPN GitHub Tunnel — auto-managed, disposable cloud sessions. Safe to delete; it will be recreated automatically."))
+                .put("description", "Parseh GitHub Tunnel — auto-managed, disposable cloud sessions. Safe to delete; it will be recreated automatically."))
         }
         return Repo(repo.optString("full_name"), me, repo.optString("default_branch", "main"))
     }
@@ -166,7 +166,7 @@ object GtGithub {
             if (e.status != 404) throw e
         }
         gh(token, "PUT", "/repos/$repo/contents/$path", JSONObject()
-            .put("message", if (sha != null) "MLMVPN: update $what" else "MLMVPN: add $what")
+            .put("message", if (sha != null) "Parseh: update $what" else "Parseh: add $what")
             .put("content", Base64.encodeToString(content.toByteArray(Charsets.UTF_8), Base64.NO_WRAP))
             .apply { if (sha != null) put("sha", sha) })
         return true
@@ -215,7 +215,7 @@ object GtGithub {
         try {
             val f = gh(token, "GET", "/repos/$repo/contents/sessions/$sessionId.json")
             gh(token, "DELETE", "/repos/$repo/contents/sessions/$sessionId.json",
-                JSONObject().put("message", "MLMVPN: clear session data").put("sha", f.optString("sha")))
+                JSONObject().put("message", "Parseh: clear session data").put("sha", f.optString("sha")))
         } catch (_: Exception) {}
     }
 

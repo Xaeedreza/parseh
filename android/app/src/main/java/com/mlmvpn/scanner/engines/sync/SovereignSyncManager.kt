@@ -251,7 +251,7 @@ object SovereignSyncManager {
         try {
             val bundle = encryptBundle(exportSnapshot(context), passphrase)
             val payload = JSONObject().apply {
-                put("description", "MLMVPN Sovereign Sync Encrypted Vault")
+                put("description", "Parseh Sovereign Sync Encrypted Vault")
                 put("public", false)
                 put("files", JSONObject().put("mlmvpn-sync.txt", JSONObject().put("content", bundle)))
             }.toString()
