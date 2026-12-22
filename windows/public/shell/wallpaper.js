@@ -31,12 +31,14 @@
       var v = raw ? JSON.parse(raw) : null;
       if (v && typeof v.id === 'string') return { id: v.id, blur: Math.max(0, Math.min(100, +v.blur || 0)) };
     } catch (e) { /* default */ }
-    return { id: 'mountain', blur: 0 };
+    return { id: 'harmony_azure', blur: 0 };
   }
   function save() { MV.store('mv-wallpaper', JSON.stringify(cfg)); }
 
   // ── Presets (artwork: fixed colours by design) ───────────────────────────
   var PRESETS = [
+    { id: 'harmony_azure', fa: 'هارمونی آبی هواوی', base: '#0A4DA2', blobs: [[.18, .14, .88, '#14B8FF'], [.84, .34, .82, '#00D6B9'], [.46, .88, .82, '#0A59F7']] },
+    { id: 'harmony_emerald', fa: 'هارمونی زمردی', base: '#0A6B84', blobs: [[.22, .12, .86, '#10B981'], [.82, .28, .78, '#00E5FF'], [.50, .90, .84, '#0284C7']] },
     { id: 'mountain', fa: 'کوهستان' },
     { id: 'dusk', fa: 'شامگاه', base: '#241A16', blobs: [[.20, .16, .85, '#5C4033'], [.86, .34, .62, '#4A2F26'], [.50, .94, .75, '#1A1210']] },
     { id: 'amber', fa: 'کهربا', base: '#2A1E12', blobs: [[.78, .14, .80, '#7A5320'], [.14, .52, .66, '#4B331A'], [.55, .98, .70, '#1C1409']] },

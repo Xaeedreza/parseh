@@ -256,7 +256,7 @@ object NetworkSettings {
         // anything measured the line.
         GATEWAY("gateway", 1377),
         SNI("sni", 1500),
-        V2RAY("v2ray", 1500),
+        V2RAY("v2ray", 1320),
         // The rest each had no field of their own and took V2Ray's (or Quick Connect's) without
         // the user being able to tell. Their defaults are the values they had: nothing changes
         // until a field is filled in.

@@ -22,6 +22,7 @@
     { id: 'traffic', title: 'ترافیک امروز', side: 'start' },
     { id: 'cloud', title: 'پنل‌های ابری', side: 'start' },
     { id: 'clock', title: 'ساعت', side: 'end' },
+    { id: 'region', title: 'آب‌وهوا و اخبار منطقه VPN', side: 'end' },
     { id: 'news', title: 'تازه‌ها', side: 'end' },
   ];
   var els = {};
@@ -210,6 +211,38 @@
     } catch (e) { /* no Intl: leave it */ }
   }
 
+  // ── آب‌وهوا و اخبار منطقهٔ خروج VPN ───────────────────────────────────────
+  var lastRegionKey = '';
+  var lastRegionData = null;
+  function renderRegion() {
+    var el = els.region;
+    if (!el) return;
+    var d = lastRegionData;
+    var html = '<div class="mv-wg-head"><span>آب‌وهوا و اخبار منطقه</span><button type="button" class="mv-wg-link" data-region-refresh="1">↻</button></div>';
+    if (!d || !d.ok) {
+      html += '<p class="mv-wg-muted">در حال دریافت موقعیت و آب‌وهوای کشور خروج...</p>';
+    } else {
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">' +
+        '<div><b style="font-size:13px;">' + esc((d.flag || '🌍') + ' ' + (d.city || d.country)) + '</b>' +
+        '<div class="mv-wg-muted" style="font-size:11px;">' + esc((d.conditionIcon || '⛅') + ' ' + (d.conditionFa || '') + (d.windKmh != null ? ' · باد ' + d.windKmh + ' km/h' : '')) + '</div></div>' +
+        (d.tempC != null ? '<div class="mv-wg-region-temp">' + esc(d.tempC) + '°</div>' : '') + '</div>';
+      (d.headlines || []).slice(0, 3).forEach(function (item) {
+        html += '<button type="button" class="mv-wg-news-item" data-ext-url="' + esc(item.link || '') + '">' + esc(item.title || '') + '</button>';
+      });
+    }
+    el.querySelector('.mv-wg-body').innerHTML = html;
+  }
+  function fetchRegion(force) {
+    var up = ENGINES.filter(function (id) { return MV.apps.engineUp(id); });
+    var key = up.join(',') || 'direct';
+    if (!force && key === lastRegionKey && lastRegionData) return;
+    lastRegionKey = key;
+    fetch('/api/harmony/context' + (force ? '?force=1' : ''))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { lastRegionData = d; renderRegion(); })
+      .catch(function () { renderRegion(); });
+  }
+
   // ── تازه‌ها ──────────────────────────────────────────────────────────────
   function renderNews() {
     var el = els.news;
@@ -264,6 +297,10 @@
     host.appendChild(cols.start);
     host.appendChild(cols.end);
     host.addEventListener('click', function (e) {
+      var rf = e.target.closest('[data-region-refresh]');
+      if (rf) { fetchRegion(true); return; }
+      var ex = e.target.closest('[data-ext-url]');
+      if (ex && ex.dataset.extUrl) { window.open(ex.dataset.extUrl, '_blank'); return; }
       var b = e.target.closest('[data-open]');
       if (b) MV.wm.open(b.dataset.open);
     });
@@ -277,9 +314,11 @@
     // A switch in Settings › برنامه changes what this widget may show (settings.js).
     document.addEventListener('mv-traffic-prefs', renderTraffic);
     hookCloud();
-    renderConn(); renderTraffic(); renderCloud(); renderClock(); renderNews();
+    renderConn(); renderTraffic(); renderCloud(); renderClock(); renderRegion(); renderNews();
+    fetchRegion(false);
     setInterval(renderClock, 15000);
+    setInterval(function () { fetchRegion(false); }, 180000);
   }
 
-  MV.widgets = { build: build, tick: renderConn, editMenu: editMenu };
+  MV.widgets = { build: build, tick: function () { renderConn(); fetchRegion(false); }, editMenu: editMenu, refreshRegion: function () { fetchRegion(true); } };
 })();

@@ -3,19 +3,23 @@ package com.mlmvpn.scanner.ui.home
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -23,7 +27,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,25 +44,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Upload
@@ -71,6 +79,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,12 +87,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -105,6 +116,7 @@ import com.mlmvpn.scanner.ui.theme.HarmonyPalette
 import com.mlmvpn.scanner.ui.theme.HarmonyPillButton
 import com.mlmvpn.scanner.ui.theme.HarmonyServiceCard
 import com.mlmvpn.scanner.ui.theme.HarmonyStatusBadge
+import com.mlmvpn.scanner.ui.theme.harmonyPressZoom
 import kotlinx.coroutines.launch
 
 private const val PREF_HARMONY_DOCK = "parseh_harmony_dock_ids_v1"
@@ -142,7 +154,7 @@ private val HARMONY_FOLDERS = listOf(
         id = "cloud_configs",
         titleFa = "کلودفلر و ساخت کانفیگ",
         subtitleFa = "Xray • اسکنر • ثبت‌نام • گیت‌هاب",
-        accent = HarmonyPalette.SaffronGold,
+        accent = HarmonyPalette.HarmonyOrange,
         ids = listOf("nodes", "cloud", "scanner", "service_hub", "github", "configstudio", "freeconfig", "tgproxy", "sublink", "fixed_ip"),
     ),
     HarmonyFolderSpec(
@@ -227,15 +239,13 @@ private fun copyToClipboard(context: Context, label: String, text: String) {
 }
 
 /**
- * Authentic HarmonyOS 4 / HarmonyOS NEXT Operating-System Shell for Parseh v4.1.
- *
- * Features:
- * - Super-Device Hero Service Widget with live traffic & silent Adaptive ISP/WARP Tuner bar
- * - Live 2x1 Smart Service Snippet Cards (Smart DNS 1-tap toggle & Multi-Hop 2/3-Hop builder)
- * - Iconic Huawei 2x2 Large Smart Folders with direct-launch inner icons + frosted expanded folder sheet
- * - Authentic Long-Press Service Card & Quick Settings popover on EVERY tool/icon
- * - Pull-down / Button Super Control Center with live ISP endpoints & toggles
- * - Customizable 5-slot Floating Ceramic Bottom Dock (pin/unpin via long-press!)
+ * Authentic Huawei HarmonyOS NEXT Shell for Parseh v4.1.1:
+ * - Luminous sapphire/azure/cyan/emerald frosted-glass canvas
+ * - Pull-down swipe gesture -> Super Control Center & Settings shade
+ * - Swipe-up gesture -> Full Home Screen / App Drawer with spring-zoom neon icons
+ * - Optional Pattern / 4-digit PIN App Lock
+ * - Live VPN-exit-location-aware Weather & Regional News Service Cards
+ * - 2x2 Large Smart Folders + Long-press Service Cards + Floating Ceramic Dock
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -259,12 +269,17 @@ fun ParsehCockpitView(
         SmartDnsManager.init(context)
     }
 
+    val refreshKey = "${if (isRunning) "vpn" else "direct"}:${liveEngines.sorted().joinToString(",")}"
+    LaunchedEffect(refreshKey) {
+        HarmonyRegionIntel.refreshAsync(context, isRunning = isRunning, key = refreshKey)
+    }
+
     val tune by AdaptiveIspTuner.state.collectAsState()
     val dnsState by SmartDnsManager.state.collectAsState()
+    val region by HarmonyRegionIntel.state.collectAsState()
 
-    val allAppsMap = remember {
-        (HomeDestinations.DOCK + HomeDestinations.GRID_DEFAULT).associateBy { it.id }
-    }
+    val allApps = remember { (HomeDestinations.DOCK + HomeDestinations.GRID_DEFAULT).distinctBy { it.id } }
+    val allAppsMap = remember(allApps) { allApps.associateBy { it.id } }
     val activeEngine = remember(liveEngines, allAppsMap) {
         liveEngines.firstOrNull()?.let { allAppsMap[it] }
     }
@@ -273,6 +288,12 @@ fun ParsehCockpitView(
     var expandedFolder by remember { mutableStateOf<HarmonyFolderSpec?>(null) }
     var contextApp by remember { mutableStateOf<HomeApp?>(null) }
     var showControlCenter by remember { mutableStateOf(false) }
+    var showAppDrawer by remember { mutableStateOf(false) }
+    var showLockSetup by remember { mutableStateOf(false) }
+    var lockEnabled by remember { mutableStateOf(HarmonyLockStore.isEnabled(context)) }
+
+    var headerPullDelta by remember { mutableFloatStateOf(0f) }
+    var bottomPullDelta by remember { mutableFloatStateOf(0f) }
 
     fun openContext(app: HomeApp) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -297,55 +318,88 @@ fun ParsehCockpitView(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(HarmonyPalette.CanvasBrush),
+            .background(Color.Transparent),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // ── 1. HarmonyOS Desktop Status Bar ──────────────────────────────────────────
-            Row(
+            // ── 1. Pull-down HarmonyOS Status Bar (swipe down anywhere here -> Control Center!) ──
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { showControlCenter = true },
-                ) {
-                    ParsehPortraitOrb(active = isRunning, modifier = Modifier.size(42.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "پـرسـه",
-                                color = HarmonyPalette.PearlText,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            HarmonyStatusBadge("OS 4.1", HarmonyPalette.Turquoise)
-                        }
-                        Text(
-                            text = if (tune.running) "در حال بررسی بی‌صدای شبکه..." else "${tune.ispNameFa} • نگه دارید برای تنظیم سریع",
-                            color = HarmonyPalette.MutedText,
-                            fontSize = 10.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragStart = { headerPullDelta = 0f },
+                            onVerticalDrag = { _, dragAmount ->
+                                headerPullDelta += dragAmount
+                                if (headerPullDelta > 62f) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    showControlCenter = true
+                                    headerPullDelta = 0f
+                                }
+                            },
                         )
                     }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HarmonyHeaderIconBtn(Icons.Default.Tune, HarmonyPalette.Turquoise, "کنترل‌سنتر") {
-                        showControlCenter = true
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                // Visual pull-down handle pill
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 6.dp)
+                        .width(42.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.56f))
+                        .clickable { showControlCenter = true },
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .harmonyPressZoom(targetScale = 1.05f)
+                            .clickable { showControlCenter = true },
+                    ) {
+                        ParsehPortraitOrb(active = isRunning, modifier = Modifier.size(44.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "پـرسـه",
+                                    color = Color.White,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                HarmonyStatusBadge("OS 4.1.1", HarmonyPalette.HarmonyBlue)
+                            }
+                            Text(
+                                text = if (tune.running) "پایش بی‌صدای شبکه..." else "${tune.ispNameFa} • بکشید پایین برای تنظیمات",
+                                color = HarmonyPalette.MutedText,
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
-                    HarmonyHeaderIconBtn(Icons.Default.Search, HarmonyPalette.PearlText, "جستجو") {
-                        onOpenSearch()
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        HarmonyHeaderIconBtn(Icons.Default.Lock, if (lockEnabled) HarmonyPalette.HarmonyOrange else Color.White, "قفل برنامه") {
+                            showLockSetup = true
+                        }
+                        HarmonyHeaderIconBtn(Icons.Default.Tune, Color.White, "کنترل‌سنتر") {
+                            showControlCenter = true
+                        }
+                        HarmonyHeaderIconBtn(Icons.Default.Search, Color.White, "جستجو") {
+                            onOpenSearch()
+                        }
                     }
                 }
             }
 
-            // ── 2. HarmonyOS Service Widgets + Large Smart Folders Desktop ───────────────
+            // ── 2. Frosted Service Widgets + Region Weather/News + 2x2 Large Smart Folders ──
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -353,7 +407,7 @@ fun ParsehCockpitView(
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Hero Super-Device Connection Service Card
+                // Hero Connection Service Card
                 item(key = "hero_widget") {
                     HarmonyHeroWidget(
                         isRunning = isRunning,
@@ -371,6 +425,24 @@ fun ParsehCockpitView(
                     )
                 }
 
+                // Live VPN-Exit-Location Weather + Quick News Service Card
+                item(key = "region_weather_news") {
+                    HarmonyRegionWeatherCard(
+                        region = region,
+                        isRunning = isRunning,
+                        onRefresh = {
+                            HarmonyRegionIntel.refreshAsync(context, isRunning = isRunning, key = refreshKey, force = true)
+                        },
+                        onOpenHeadline = { url ->
+                            if (url.isNotBlank()) {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
+                            }
+                        },
+                    )
+                }
+
                 // 2x1 Live Service Snippet Cards (Smart DNS + Multi-Hop)
                 item(key = "service_snippets") {
                     Row(
@@ -382,10 +454,11 @@ fun ParsehCockpitView(
                         }
                         HarmonyServiceCard(
                             active = dnsState.enabled,
-                            cornerRadius = 24.dp,
+                            cornerRadius = 26.dp,
                             padding = 13.dp,
                             modifier = Modifier
                                 .weight(1f)
+                                .harmonyPressZoom(targetScale = 1.04f)
                                 .combinedClickable(
                                     onClick = { allAppsMap["smart_dns"]?.let(onOpen) },
                                     onLongClick = { allAppsMap["smart_dns"]?.let(::openContext) },
@@ -396,21 +469,23 @@ fun ParsehCockpitView(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                HarmonyIconOrb(Icons.Default.Dns, HarmonyPalette.HarmonyBlue, size = 34.dp, filled = dnsState.enabled)
+                                HarmonyIconOrb(Icons.Default.Dns, HarmonyPalette.HarmonyBlue, size = 36.dp, filled = dnsState.enabled)
                                 Switch(
                                     checked = dnsState.enabled,
                                     onCheckedChange = { SmartDnsManager.setEnabled(context, it) },
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = Color(0xFF041219),
-                                        checkedTrackColor = HarmonyPalette.Turquoise,
+                                        checkedThumbColor = Color.White,
+                                        checkedTrackColor = HarmonyPalette.HarmonyOrange,
+                                        uncheckedThumbColor = Color.White,
+                                        uncheckedTrackColor = Color.White.copy(alpha = 0.25f),
                                     ),
                                 )
                             }
                             Spacer(Modifier.height(6.dp))
-                            Text("DNS هوشمند", color = HarmonyPalette.PearlText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("DNS هوشمند", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
                                 if (dnsState.enabled) activeDns.nameFa else "خاموش • لمس برای انتخاب",
-                                color = if (dnsState.enabled) HarmonyPalette.Turquoise else HarmonyPalette.MutedText,
+                                color = HarmonyPalette.MutedText,
                                 fontSize = 10.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -419,10 +494,11 @@ fun ParsehCockpitView(
 
                         HarmonyServiceCard(
                             active = "multi_hop" in liveEngines,
-                            cornerRadius = 24.dp,
+                            cornerRadius = 26.dp,
                             padding = 13.dp,
                             modifier = Modifier
                                 .weight(1f)
+                                .harmonyPressZoom(targetScale = 1.04f)
                                 .combinedClickable(
                                     onClick = { allAppsMap["multi_hop"]?.let(onOpen) },
                                     onLongClick = { allAppsMap["multi_hop"]?.let(::openContext) },
@@ -433,14 +509,14 @@ fun ParsehCockpitView(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                HarmonyIconOrb(Icons.Default.Layers, HarmonyPalette.Amethyst, size = 34.dp, filled = "multi_hop" in liveEngines)
-                                HarmonyStatusBadge("۲/۳ پل", HarmonyPalette.SaffronGold)
+                                HarmonyIconOrb(Icons.Default.Layers, HarmonyPalette.Amethyst, size = 36.dp, filled = "multi_hop" in liveEngines)
+                                HarmonyStatusBadge("۲/۳ پل", HarmonyPalette.HarmonyOrange)
                             }
                             Spacer(Modifier.height(14.dp))
-                            Text("اتصال چندپل", color = HarmonyPalette.PearlText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("اتصال چندپل", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
                                 if ("multi_hop" in liveEngines) "زنجیره فعال است" else "ترکیب ۲ یا ۳ VPN همزمان",
-                                color = if ("multi_hop" in liveEngines) HarmonyPalette.Turquoise else HarmonyPalette.MutedText,
+                                color = HarmonyPalette.MutedText,
                                 fontSize = 10.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -449,7 +525,7 @@ fun ParsehCockpitView(
                     }
                 }
 
-                // Iconic Huawei HarmonyOS 2x2 LARGE SMART FOLDERS (direct-launch mini icons + expand!)
+                // Authentic Huawei 2x2 Frosted Large Smart Folders
                 val folderPairs = HARMONY_FOLDERS.chunked(2)
                 items(folderPairs.size, key = { "folder_row_$it" }) { rowIdx ->
                     val pair = folderPairs[rowIdx]
@@ -472,7 +548,7 @@ fun ParsehCockpitView(
                     }
                 }
 
-                // HarmonyOS Service Tip Footer / Horizontal Quick Chips
+                // Quick Pills Strip
                 item(key = "quick_strip") {
                     Row(
                         modifier = Modifier
@@ -480,36 +556,70 @@ fun ParsehCockpitView(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        HarmonyPillButton("همه ابزارها", icon = Icons.Default.Apps, selected = true, accent = HarmonyPalette.HarmonyBlue) {
+                            showAppDrawer = true
+                        }
+                        HarmonyPillButton("قفل پترن/PIN", icon = Icons.Default.Lock, accent = HarmonyPalette.HarmonyOrange) {
+                            showLockSetup = true
+                        }
                         HarmonyPillButton("مرکز ثبت‌نام‌ها", icon = Icons.Default.VpnKey, accent = HarmonyPalette.SaffronGold) {
                             allAppsMap["service_hub"]?.let(onOpen)
-                        }
-                        HarmonyPillButton("بهینه‌سازی بی‌صدا", icon = Icons.Default.NetworkCheck, accent = HarmonyPalette.Turquoise) {
-                            showControlCenter = true
                         }
                         HarmonyPillButton("سپر کلودفلر", icon = Icons.Default.Shield, accent = HarmonyPalette.Emerald) {
                             allAppsMap["cf_bypass"]?.let(onOpen)
                         }
-                        HarmonyPillButton("نمای کاشی کلاسیک", icon = Icons.Default.GridView, accent = HarmonyPalette.MutedText) {
+                        HarmonyPillButton("تنظیمات", icon = Icons.Default.Settings, accent = HarmonyPalette.HarmonySky) {
+                            allAppsMap["settings"]?.let(onOpen)
+                        }
+                        HarmonyPillButton("چیدمان کلاسیک", icon = Icons.Default.GridView, accent = Color.White) {
                             onSwitchToClassicGrid()
                         }
                     }
                 }
             }
 
-            // ── 3. HarmonyOS Floating Ceramic Smart Dock ─────────────────────────────────
-            HarmonySmartDock(
-                dockApps = dockIds.mapNotNull { allAppsMap[it] },
-                liveEngines = liveEngines,
-                onOpenApp = onOpen,
-                onLongPressApp = ::openContext,
-            )
+            // ── 3. Swipe-up App Drawer Handle + Floating Frosted Ceramic Dock ───────────
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragStart = { bottomPullDelta = 0f },
+                            onVerticalDrag = { _, dragAmount ->
+                                bottomPullDelta += dragAmount
+                                if (bottomPullDelta < -54f) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    showAppDrawer = true
+                                    bottomPullDelta = 0f
+                                }
+                            },
+                        )
+                    },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 2.dp)
+                        .width(46.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.58f))
+                        .clickable { showAppDrawer = true },
+                )
+                HarmonySmartDock(
+                    dockApps = dockIds.mapNotNull { allAppsMap[it] },
+                    liveEngines = liveEngines,
+                    onOpenApp = onOpen,
+                    onLongPressApp = ::openContext,
+                )
+            }
         }
 
         // ── Expanded Frosted Large Folder Overlay ────────────────────────────────────
         AnimatedVisibility(
             visible = expandedFolder != null,
-            enter = fadeIn(tween(180)) + scaleIn(tween(200), initialScale = 0.90f),
-            exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.92f),
+            enter = fadeIn(tween(180)) + scaleIn(tween(220), initialScale = 0.88f),
+            exit = fadeOut(tween(140)) + scaleOut(tween(150), targetScale = 0.90f),
         ) {
             val folder = expandedFolder
             if (folder != null) {
@@ -528,21 +638,53 @@ fun ParsehCockpitView(
             }
         }
 
-        // ── HarmonyOS Super Control Center Sheet ─────────────────────────────────────
+        // ── Swipe-up Full Home Screen / App Drawer ───────────────────────────────────
+        AnimatedVisibility(
+            visible = showAppDrawer,
+            enter = slideInVertically(tween(240)) { it / 2 } + fadeIn(tween(180)),
+            exit = slideOutVertically(tween(200)) { it / 2 } + fadeOut(tween(140)),
+        ) {
+            BackHandler { showAppDrawer = false }
+            HarmonyAppDrawerOverlay(
+                apps = allApps,
+                liveEngines = liveEngines,
+                onOpenApp = { app ->
+                    showAppDrawer = false
+                    onOpen(app)
+                },
+                onLongPressApp = ::openContext,
+                onOpenSearch = {
+                    showAppDrawer = false
+                    onOpenSearch()
+                },
+                onDismiss = { showAppDrawer = false },
+            )
+        }
+
+        // ── Pull-down Huawei Super Control Center & Settings Shade ───────────────────
         AnimatedVisibility(
             visible = showControlCenter,
-            enter = fadeIn(tween(180)),
-            exit = fadeOut(tween(150)),
+            enter = slideInVertically(tween(240)) { -it / 2 } + fadeIn(tween(180)),
+            exit = slideOutVertically(tween(200)) { -it / 2 } + fadeOut(tween(140)),
         ) {
             BackHandler { showControlCenter = false }
             HarmonyControlCenterOverlay(
                 tune = tune,
+                region = region,
+                lockEnabled = lockEnabled,
                 dnsEnabled = dnsState.enabled,
                 dnsName = remember(dnsState.activePresetId, dnsState.customIp) { SmartDnsManager.activeDns(context).nameFa },
                 sanctionOn = DefaultSanctionShield.enabled,
                 onToggleSanction = { DefaultSanctionShield.setEnabled(context, it) },
                 onToggleDns = { SmartDnsManager.setEnabled(context, it) },
+                onOpenLock = {
+                    showControlCenter = false
+                    showLockSetup = true
+                },
                 onRescanIsp = { scope.launch { AdaptiveIspTuner.runSilentTune(context, force = true) } },
+                onRefreshRegion = {
+                    HarmonyRegionIntel.refreshAsync(context, isRunning = isRunning, key = refreshKey, force = true)
+                },
                 onCopyEndpoint = { ep -> copyToClipboard(context, "Parseh Endpoint", ep) },
                 onOpenTile = { id ->
                     showControlCenter = false
@@ -556,11 +698,24 @@ fun ParsehCockpitView(
             )
         }
 
-        // ── Authentic HarmonyOS Long-Press Service Card & Quick Settings Popover ─────
+        // ── Optional Pattern / PIN Setup Modal ───────────────────────────────────────
+        AnimatedVisibility(
+            visible = showLockSetup,
+            enter = fadeIn(tween(180)) + scaleIn(tween(200), initialScale = 0.92f),
+            exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.92f),
+        ) {
+            BackHandler { showLockSetup = false }
+            HarmonyLockSetupOverlay(
+                onDismiss = { showLockSetup = false },
+                onChanged = { lockEnabled = HarmonyLockStore.isEnabled(context) },
+            )
+        }
+
+        // ── Long-Press Service Card & Quick Settings Popover ─────────────────────────
         AnimatedVisibility(
             visible = contextApp != null,
-            enter = fadeIn(tween(160)) + scaleIn(tween(180), initialScale = 0.88f),
-            exit = fadeOut(tween(130)) + scaleOut(tween(130), targetScale = 0.90f),
+            enter = fadeIn(tween(160)) + scaleIn(tween(190), initialScale = 0.86f),
+            exit = fadeOut(tween(130)) + scaleOut(tween(130), targetScale = 0.88f),
         ) {
             val app = contextApp
             if (app != null) {
@@ -615,13 +770,15 @@ fun ParsehCockpitView(
 
 @Composable
 private fun HarmonyHeaderIconBtn(icon: ImageVector, tint: Color, desc: String, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .size(38.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(0.8.dp, HarmonyPalette.CardBorderLit, RoundedCornerShape(13.dp))
-            .clickable { onClick() },
+            .harmonyPressZoom(src, 1.13f)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.24f))
+            .border(0.9.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+            .clickable(interactionSource = src, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(19.dp))
@@ -632,11 +789,17 @@ private fun HarmonyHeaderIconBtn(icon: ImageVector, tint: Color, desc: String, o
 private fun ParsehPortraitOrb(active: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .shadow(
+                elevation = if (active) 10.dp else 5.dp,
+                shape = RoundedCornerShape(15.dp),
+                ambientColor = if (active) HarmonyPalette.Turquoise else HarmonyPalette.HarmonyBlue,
+                spotColor = if (active) HarmonyPalette.Turquoise else HarmonyPalette.HarmonyBlue,
+            )
+            .clip(RoundedCornerShape(15.dp))
             .border(
-                width = 1.5.dp,
-                color = if (active) HarmonyPalette.Turquoise else HarmonyPalette.SaffronGold.copy(alpha = 0.78f),
-                shape = RoundedCornerShape(14.dp),
+                width = 1.6.dp,
+                color = if (active) HarmonyPalette.Turquoise else Color.White.copy(alpha = 0.78f),
+                shape = RoundedCornerShape(15.dp),
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -673,7 +836,8 @@ private fun HarmonyHeroWidget(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(66.dp)
+                    .harmonyPressZoom(targetScale = 1.12f)
                     .clickable { onPrimaryTap() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -681,22 +845,22 @@ private fun HarmonyHeroWidget(
                     val c = Offset(size.width / 2f, size.height / 2f)
                     val r = size.minDimension / 2f
                     drawCircle(
-                        color = (if (isRunning) HarmonyPalette.Turquoise else HarmonyPalette.SaffronGold).copy(alpha = 0.16f),
+                        color = (if (isRunning) HarmonyPalette.Emerald else Color.White).copy(alpha = 0.24f),
                         radius = r * (if (isRunning) pulse else 0.94f),
                         center = c,
                     )
                     drawCircle(
-                        color = if (isRunning) HarmonyPalette.Turquoise else HarmonyPalette.SaffronGold.copy(alpha = 0.78f),
-                        radius = r * 0.76f,
+                        color = if (isRunning) HarmonyPalette.Turquoise else Color.White.copy(alpha = 0.90f),
+                        radius = r * 0.78f,
                         center = c,
-                        style = Stroke(width = 2.dp.toPx()),
+                        style = Stroke(width = 2.4.dp.toPx()),
                     )
                 }
                 Icon(
                     imageVector = if (isRunning) Icons.Default.Shield else Icons.Default.RocketLaunch,
                     contentDescription = null,
-                    tint = if (isRunning) HarmonyPalette.Turquoise else HarmonyPalette.SaffronGold,
-                    modifier = Modifier.size(26.dp),
+                    tint = Color.White,
+                    modifier = Modifier.size(27.dp),
                 )
             }
             Spacer(Modifier.width(14.dp))
@@ -704,7 +868,7 @@ private fun HarmonyHeroWidget(
                 Text(
                     text = if (isRunning) "متصل • ${activeApp?.let { stringResource(it.labelRes) } ?: "تونل پرسه"}"
                     else "پرسه OS • آمادهٔ اتصال هوشمند",
-                    color = HarmonyPalette.PearlText,
+                    color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -715,15 +879,15 @@ private fun HarmonyHeroWidget(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Download, contentDescription = null, tint = HarmonyPalette.Turquoise, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(3.dp))
-                        Text(String.format("%.1f MB", trafficDown), color = HarmonyPalette.Turquoise, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        Text(String.format("%.1f MB", trafficDown), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
                         Spacer(Modifier.width(12.dp))
                         Icon(Icons.Default.Upload, contentDescription = null, tint = HarmonyPalette.SaffronGold, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(3.dp))
-                        Text(String.format("%.1f MB", trafficUp), color = HarmonyPalette.SaffronGold, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        Text(String.format("%.1f MB", trafficUp), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
                     }
                 } else {
                     Text(
-                        "لمس طولانی روی هر ابزار = منوی تنظیمات سریع HarmonyOS",
+                        "لمس طولانی = تنظیمات سریع • سوایپ پایین = کنترل‌سنتر",
                         color = HarmonyPalette.MutedText,
                         fontSize = 10.sp,
                         maxLines = 1,
@@ -735,13 +899,12 @@ private fun HarmonyHeroWidget(
 
         Spacer(Modifier.height(12.dp))
 
-        // Subtle Silent Adaptive ISP / WARP Endpoint Strip (specifically built for strict ISPs like TCI / مخابرات)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.07f))
-                .border(0.7.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.White.copy(alpha = 0.16f))
+                .border(0.8.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(18.dp))
                 .clickable { onOpenControlCenter() }
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -749,7 +912,7 @@ private fun HarmonyHeroWidget(
             Icon(
                 Icons.Default.NetworkCheck,
                 contentDescription = null,
-                tint = if (tune.strictness == AdaptiveIspTuner.Strictness.HIGH) HarmonyPalette.SaffronGold else HarmonyPalette.Turquoise,
+                tint = if (tune.strictness == AdaptiveIspTuner.Strictness.HIGH) HarmonyPalette.HarmonyOrange else Color.White,
                 modifier = Modifier.size(17.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -758,14 +921,16 @@ private fun HarmonyHeroWidget(
                     text = if (tune.bestWarpEndpoint.isNotBlank())
                         "${tune.ispNameFa} • WARP: ${tune.bestWarpEndpoint} (${tune.bestWarpMs}ms)"
                     else tune.ispNameFa,
-                    color = HarmonyPalette.PearlText,
+                    color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = tune.recommendedTipFa,
+                    text = if (tune.strictness == AdaptiveIspTuner.Strictness.HIGH)
+                        "بهینه‌سازی خودکار فعال (QUIC Block • MTU 1280 • Fragment)"
+                    else tune.recommendedTipFa,
                     color = HarmonyPalette.MutedText,
                     fontSize = 9.5.sp,
                     maxLines = 1,
@@ -776,15 +941,117 @@ private fun HarmonyHeroWidget(
             Box(
                 modifier = Modifier
                     .size(28.dp)
+                    .harmonyPressZoom(targetScale = 1.15f)
                     .clip(CircleShape)
-                    .background(HarmonyPalette.Turquoise.copy(alpha = 0.16f))
+                    .background(Color.White.copy(alpha = 0.24f))
                     .clickable { onScanIsp() },
                 contentAlignment = Alignment.Center,
             ) {
                 if (tune.running) {
-                    CircularProgressIndicator(modifier = Modifier.size(13.dp), color = HarmonyPalette.Turquoise, strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(13.dp), color = Color.White, strokeWidth = 2.dp)
                 } else {
-                    Icon(Icons.Default.Refresh, contentDescription = "پایش مجدد", tint = HarmonyPalette.Turquoise, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Refresh, contentDescription = "پایش مجدد", tint = Color.White, modifier = Modifier.size(14.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HarmonyRegionWeatherCard(
+    region: HarmonyRegionIntel.RegionSnapshot,
+    isRunning: Boolean,
+    onRefresh: () -> Unit,
+    onOpenHeadline: (String) -> Unit,
+) {
+    HarmonyServiceCard(active = isRunning, cornerRadius = 26.dp, padding = 14.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF1DA1FF), Color(0xFF0A59F7))
+                            )
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.50f), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(region.conditionIcon, fontSize = 22.sp)
+                }
+                Column {
+                    Text(
+                        text = if (region.city.isNotBlank()) "${region.flag} ${region.city} • ${region.country}"
+                        else "آب‌وهوا و اخبار منطقه VPN",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = when {
+                            region.loading -> "در حال دریافت موقعیت خروجی..."
+                            region.tempC != null -> "${region.tempC}°C • ${region.conditionFa}" + (region.windKmh?.let { " • باد $it km/h" } ?: "")
+                            else -> region.conditionFa
+                        },
+                        color = HarmonyPalette.MutedText,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (region.tempC != null) {
+                    Text("${region.tempC}°", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .harmonyPressZoom(targetScale = 1.15f)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.22f))
+                        .clickable { onRefresh() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (region.loading) {
+                        CircularProgressIndicator(Modifier.size(13.dp), color = Color.White, strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Default.Refresh, contentDescription = "به‌روزرسانی", tint = Color.White, modifier = Modifier.size(15.dp))
+                    }
+                }
+            }
+        }
+
+        if (region.headlines.isNotEmpty()) {
+            Spacer(Modifier.height(9.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                region.headlines.take(2).forEach { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .clickable { onOpenHeadline(item.link) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Default.Newspaper, null, tint = HarmonyPalette.Turquoise, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text(
+                            text = item.title,
+                            color = Color.White,
+                            fontSize = 10.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -809,40 +1076,46 @@ private fun HarmonyLargeFolderCard(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
+            .shadow(
+                elevation = if (hasActive) 12.dp else 6.dp,
+                shape = RoundedCornerShape(28.dp),
+                ambientColor = folder.accent.copy(alpha = 0.25f),
+                spotColor = Color.Black.copy(alpha = 0.16f),
+            )
+            .clip(RoundedCornerShape(28.dp))
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF1D2D48).copy(alpha = 0.72f),
-                        Color(0xFF101B2E).copy(alpha = 0.84f),
+                        Color.White.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.15f),
                     )
                 )
             )
             .border(
-                width = if (hasActive) 1.3.dp else 0.9.dp,
+                width = if (hasActive) 1.4.dp else 1.0.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        if (hasActive) HarmonyPalette.Turquoise.copy(alpha = 0.85f) else folder.accent.copy(alpha = 0.42f),
-                        Color.White.copy(alpha = 0.08f),
+                        if (hasActive) HarmonyPalette.Turquoise else Color.White.copy(alpha = 0.56f),
+                        Color.White.copy(alpha = 0.18f),
                     )
                 ),
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(28.dp),
             )
             .padding(11.dp),
     ) {
-        // Row 1: 3 Direct-launch mini icons (Huawei Large Folder style!)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             for (i in 0 until 3) {
                 val app = directApps.getOrNull(i)
                 if (app != null) {
+                    val src = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .harmonyPressZoom(src, 1.18f)
                             .clip(RoundedCornerShape(14.dp))
                             .combinedClickable(
+                                interactionSource = src,
+                                indication = null,
                                 onClick = { onOpenApp(app) },
                                 onLongClick = { onLongPressApp(app) },
                             )
@@ -857,7 +1130,6 @@ private fun HarmonyLargeFolderCard(
             }
         }
         Spacer(Modifier.height(6.dp))
-        // Row 2: 2 Direct-launch icons + Expand "+N" pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -866,11 +1138,15 @@ private fun HarmonyLargeFolderCard(
             for (i in 3 until 5) {
                 val app = directApps.getOrNull(i)
                 if (app != null) {
+                    val src = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .harmonyPressZoom(src, 1.18f)
                             .clip(RoundedCornerShape(14.dp))
                             .combinedClickable(
+                                interactionSource = src,
+                                indication = null,
                                 onClick = { onOpenApp(app) },
                                 onLongClick = { onLongPressApp(app) },
                             )
@@ -888,15 +1164,16 @@ private fun HarmonyLargeFolderCard(
                     .weight(1f)
                     .padding(horizontal = 4.dp)
                     .height(40.dp)
+                    .harmonyPressZoom(targetScale = 1.14f)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(folder.accent.copy(alpha = 0.18f))
-                    .border(0.7.dp, folder.accent.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                    .background(folder.accent.copy(alpha = 0.34f))
+                    .border(0.9.dp, Color.White.copy(alpha = 0.56f), RoundedCornerShape(14.dp))
                     .clickable { onExpand() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = if (remaining > 0) "+$remaining" else "همه",
-                    color = folder.accent,
+                    color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -913,7 +1190,7 @@ private fun HarmonyLargeFolderCard(
         ) {
             Text(
                 text = folder.titleFa,
-                color = HarmonyPalette.PearlText,
+                color = Color.White,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -921,7 +1198,7 @@ private fun HarmonyLargeFolderCard(
             )
             Text(
                 text = folder.subtitleFa,
-                color = HarmonyPalette.DimText,
+                color = HarmonyPalette.MutedText,
                 fontSize = 9.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -943,7 +1220,7 @@ private fun HarmonyExpandedFolderOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF040A14).copy(alpha = 0.84f))
+            .background(Color(0xFF062348).copy(alpha = 0.62f))
             .clickable { onDismiss() }
             .padding(horizontal = 18.dp, vertical = 48.dp),
         contentAlignment = Alignment.Center,
@@ -951,9 +1228,9 @@ private fun HarmonyExpandedFolderOverlay(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(HarmonyPalette.CardSurfaceBrush)
-                .border(1.dp, folder.accent.copy(alpha = 0.48f), RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(32.dp))
+                .background(HarmonyPalette.ShadeBrush)
+                .border(1.1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(32.dp))
                 .clickable(enabled = false) {}
                 .padding(18.dp),
         ) {
@@ -963,10 +1240,10 @@ private fun HarmonyExpandedFolderOverlay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
-                    Text(folder.titleFa, color = HarmonyPalette.PearlText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("لمس طولانی روی هر ابزار برای منوی تنظیمات سریع", color = HarmonyPalette.MutedText, fontSize = 11.sp)
+                    Text(folder.titleFa, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("لمس طولانی روی هر ابزار برای منوی سریع", color = HarmonyPalette.MutedText, fontSize = 11.sp)
                 }
-                HarmonyHeaderIconBtn(Icons.Default.Close, HarmonyPalette.PearlText, "بستن", onDismiss)
+                HarmonyHeaderIconBtn(Icons.Default.Close, Color.White, "بستن", onDismiss)
             }
             Spacer(Modifier.height(14.dp))
             LazyColumn(
@@ -978,12 +1255,17 @@ private fun HarmonyExpandedFolderOverlay(
                     val rowApps = rows[rIdx]
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         rowApps.forEach { app ->
+                            val src = remember { MutableInteractionSource() }
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(Color.White.copy(alpha = 0.06f))
+                                    .harmonyPressZoom(src, 1.14f)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Color.White.copy(alpha = 0.16f))
+                                    .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(20.dp))
                                     .combinedClickable(
+                                        interactionSource = src,
+                                        indication = null,
                                         onClick = { onOpenApp(app) },
                                         onLongClick = { onLongPressApp(app) },
                                     )
@@ -994,7 +1276,7 @@ private fun HarmonyExpandedFolderOverlay(
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = stringResource(app.labelRes),
-                                    color = HarmonyPalette.PearlText,
+                                    color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -1011,15 +1293,105 @@ private fun HarmonyExpandedFolderOverlay(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HarmonyAppDrawerOverlay(
+    apps: List<HomeApp>,
+    liveEngines: Set<String>,
+    onOpenApp: (HomeApp) -> Unit,
+    onLongPressApp: (HomeApp) -> Unit,
+    onOpenSearch: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(HarmonyPalette.ShadeBrush)
+            .padding(horizontal = 16.dp, vertical = 18.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(48.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color.White.copy(alpha = 0.60f))
+                    .clickable { onDismiss() },
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("صفحهٔ اصلی و کشوی ابزارها", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${apps.size} ابزار پرسه • با لمس، آیکون بزرگ می‌شود", color = HarmonyPalette.MutedText, fontSize = 11.sp)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HarmonyHeaderIconBtn(Icons.Default.Search, Color.White, "جستجو", onOpenSearch)
+                    HarmonyHeaderIconBtn(Icons.Default.Close, Color.White, "بستن", onDismiss)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
+                val rows = apps.chunked(4)
+                items(rows.size) { rIdx ->
+                    val rowApps = rows[rIdx]
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rowApps.forEach { app ->
+                            val src = remember { MutableInteractionSource() }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .harmonyPressZoom(src, 1.18f)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Color.White.copy(alpha = 0.14f))
+                                    .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(20.dp))
+                                    .combinedClickable(
+                                        interactionSource = src,
+                                        indication = null,
+                                        onClick = { onOpenApp(app) },
+                                        onLongClick = { onLongPressApp(app) },
+                                    )
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                AppIconTile(app = app, size = 48.dp, connected = app.id in liveEngines)
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    text = stringResource(app.labelRes),
+                                    color = Color.White,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        repeat(4 - rowApps.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun HarmonyControlCenterOverlay(
     tune: AdaptiveIspTuner.TuneState,
+    region: HarmonyRegionIntel.RegionSnapshot,
+    lockEnabled: Boolean,
     dnsEnabled: Boolean,
     dnsName: String,
     sanctionOn: Boolean,
     onToggleSanction: (Boolean) -> Unit,
     onToggleDns: (Boolean) -> Unit,
+    onOpenLock: () -> Unit,
     onRescanIsp: () -> Unit,
+    onRefreshRegion: () -> Unit,
     onCopyEndpoint: (String) -> Unit,
     onOpenTile: (String) -> Unit,
     onClassicGrid: () -> Unit,
@@ -1028,18 +1400,19 @@ private fun HarmonyControlCenterOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF040A14).copy(alpha = 0.88f))
+            .background(Color(0xFF062348).copy(alpha = 0.62f))
             .clickable { onDismiss() }
-            .padding(horizontal = 16.dp, vertical = 28.dp),
+            .padding(horizontal = 16.dp, vertical = 26.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(HarmonyPalette.CanvasBrush)
-                .border(1.dp, HarmonyPalette.Turquoise.copy(alpha = 0.42f), RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(32.dp))
+                .background(HarmonyPalette.ShadeBrush)
+                .border(1.1.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(32.dp))
                 .clickable(enabled = false) {}
+                .verticalScroll(rememberScrollState())
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -1049,59 +1422,87 @@ private fun HarmonyControlCenterOverlay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
-                    Text("کنترل‌سنتر پرسه OS", color = HarmonyPalette.PearlText, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("مدیریت یکپارچهٔ ضدتحریم، DNS و بهینه‌سازی بی‌صدای شبکه", color = HarmonyPalette.MutedText, fontSize = 11.sp)
+                    Text("کنترل‌سنتر پرسه OS 4.1.1", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("تنظیمات سریع، قفل برنامه، DNS و پایش اپراتور", color = HarmonyPalette.MutedText, fontSize = 11.sp)
                 }
-                HarmonyHeaderIconBtn(Icons.Default.Close, HarmonyPalette.PearlText, "بستن", onDismiss)
+                HarmonyHeaderIconBtn(Icons.Default.Close, Color.White, "بستن", onDismiss)
             }
 
+            // HarmonyOS Bright Pill Toggle Grid
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HarmonyServiceCard(active = sanctionOn, cornerRadius = 22.dp, padding = 12.dp, modifier = Modifier.weight(1f), onClick = { onToggleSanction(!sanctionOn) }) {
-                    Icon(Icons.Default.Security, null, tint = if (sanctionOn) HarmonyPalette.Turquoise else HarmonyPalette.MutedText, modifier = Modifier.size(20.dp))
+                HarmonyServiceCard(active = sanctionOn, cornerRadius = 24.dp, padding = 12.dp, modifier = Modifier.weight(1f), onClick = { onToggleSanction(!sanctionOn) }) {
+                    HarmonyIconOrb(Icons.Default.Security, HarmonyPalette.HarmonyBlue, size = 34.dp, filled = sanctionOn)
                     Spacer(Modifier.height(6.dp))
-                    Text("سپر ضدتحریم", color = HarmonyPalette.PearlText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(if (sanctionOn) "فعال پیش‌فرض" else "خاموش", color = if (sanctionOn) HarmonyPalette.Turquoise else HarmonyPalette.DimText, fontSize = 10.sp)
+                    Text("سپر ضدتحریم", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (sanctionOn) "فعال" else "خاموش", color = HarmonyPalette.MutedText, fontSize = 10.sp)
                 }
-                HarmonyServiceCard(active = dnsEnabled, cornerRadius = 22.dp, padding = 12.dp, modifier = Modifier.weight(1f), onClick = { onToggleDns(!dnsEnabled) }) {
-                    Icon(Icons.Default.Dns, null, tint = if (dnsEnabled) HarmonyPalette.Turquoise else HarmonyPalette.MutedText, modifier = Modifier.size(20.dp))
+                HarmonyServiceCard(active = dnsEnabled, cornerRadius = 24.dp, padding = 12.dp, modifier = Modifier.weight(1f), onClick = { onToggleDns(!dnsEnabled) }) {
+                    HarmonyIconOrb(Icons.Default.Dns, HarmonyPalette.HarmonyOrange, size = 34.dp, filled = dnsEnabled)
                     Spacer(Modifier.height(6.dp))
-                    Text("DNS هوشمند", color = HarmonyPalette.PearlText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(if (dnsEnabled) dnsName else "خاموش", color = if (dnsEnabled) HarmonyPalette.Turquoise else HarmonyPalette.DimText, fontSize = 10.sp, maxLines = 1)
+                    Text("DNS هوشمند", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (dnsEnabled) dnsName else "خاموش", color = HarmonyPalette.MutedText, fontSize = 10.sp, maxLines = 1)
                 }
+                HarmonyServiceCard(active = lockEnabled, cornerRadius = 24.dp, padding = 12.dp, modifier = Modifier.weight(1f), onClick = onOpenLock) {
+                    HarmonyIconOrb(Icons.Default.Lock, HarmonyPalette.Amethyst, size = 34.dp, filled = lockEnabled)
+                    Spacer(Modifier.height(6.dp))
+                    Text("قفل / پترن", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(if (lockEnabled) "فعال" else "تنظیم", color = HarmonyPalette.MutedText, fontSize = 10.sp)
+                }
+            }
+
+            // Live Region Pill
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color.White.copy(alpha = 0.16f))
+                    .border(0.8.dp, Color.White.copy(alpha = 0.32f), RoundedCornerShape(18.dp))
+                    .clickable { onRefreshRegion() }
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "${region.flag} ${region.city.ifBlank { "دریافت موقعیت..." }} ${region.tempC?.let { "• ${it}°C ${region.conditionFa}" } ?: ""}",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Icon(Icons.Default.Refresh, null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
 
             // Silent Adaptive ISP & WARP Endpoints Panel
-            HarmonyServiceCard(active = tune.strictness == AdaptiveIspTuner.Strictness.HIGH, cornerRadius = 22.dp, padding = 14.dp) {
+            HarmonyServiceCard(active = tune.strictness == AdaptiveIspTuner.Strictness.HIGH, cornerRadius = 24.dp, padding = 14.dp) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("بهینه‌ساز بی‌صدای اپراتور (${tune.ispNameFa})", color = HarmonyPalette.PearlText, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("بهینه‌ساز اپراتور (${tune.ispNameFa})", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                         Text(tune.strictness.labelFa, color = HarmonyPalette.SaffronGold, fontSize = 10.sp)
                     }
-                    HarmonyPillButton(if (tune.running) "در حال اسکن..." else "اسکن مجدد", icon = Icons.Default.Refresh, accent = HarmonyPalette.Turquoise, onClick = onRescanIsp)
+                    HarmonyPillButton(if (tune.running) "در حال اسکن..." else "اسکن مجدد", icon = Icons.Default.Refresh, selected = true, accent = HarmonyPalette.HarmonyBlue, onClick = onRescanIsp)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(tune.recommendedTipFa, color = HarmonyPalette.MutedText, fontSize = 11.sp, lineHeight = 16.sp)
                 if (tune.workingEndpoints.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    tune.workingEndpoints.take(4).forEach { ep ->
+                    tune.workingEndpoints.take(3).forEach { ep ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 3.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
+                                .background(Color.White.copy(alpha = 0.14f))
                                 .clickable { onCopyEndpoint(ep.address) }
                                 .padding(horizontal = 10.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                HarmonyStatusBadge(ep.kind, if (ep.kind == "WARP") HarmonyPalette.SaffronGold else HarmonyPalette.Turquoise)
-                                Text(ep.address, color = HarmonyPalette.PearlText, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                                HarmonyStatusBadge(ep.kind, if (ep.kind == "WARP") HarmonyPalette.HarmonyOrange else HarmonyPalette.HarmonyBlue)
+                                Text(ep.address, color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("${ep.latencyMs} ms", color = HarmonyPalette.Emerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Icon(Icons.Default.ContentCopy, null, tint = HarmonyPalette.MutedText, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.ContentCopy, null, tint = Color.White, modifier = Modifier.size(14.dp))
                             }
                         }
                     }
@@ -1109,10 +1510,10 @@ private fun HarmonyControlCenterOverlay(
             }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HarmonyPillButton("مرکز ثبت‌نام", icon = Icons.Default.VpnKey, accent = HarmonyPalette.SaffronGold, modifier = Modifier.weight(1f)) { onOpenTile("service_hub") }
-                HarmonyPillButton("تنظیمات", icon = Icons.Default.Tune, accent = HarmonyPalette.Turquoise, modifier = Modifier.weight(1f)) { onOpenTile("settings") }
+                HarmonyPillButton("مرکز ثبت‌نام", icon = Icons.Default.VpnKey, accent = HarmonyPalette.HarmonyOrange, modifier = Modifier.weight(1f)) { onOpenTile("service_hub") }
+                HarmonyPillButton("تنظیمات کامل", icon = Icons.Default.Settings, selected = true, accent = HarmonyPalette.HarmonyBlue, modifier = Modifier.weight(1f)) { onOpenTile("settings") }
             }
-            HarmonyPillButton("تغییر به نمای کاشی کلاسیک", icon = Icons.Default.GridView, accent = HarmonyPalette.MutedText, modifier = Modifier.fillMaxWidth(), onClick = onClassicGrid)
+            HarmonyPillButton("تغییر به نمای کاشی کلاسیک", icon = Icons.Default.GridView, accent = Color.White, modifier = Modifier.fillMaxWidth(), onClick = onClassicGrid)
         }
     }
 }
@@ -1136,7 +1537,7 @@ private fun HarmonyLongPressServiceCard(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF040A14).copy(alpha = 0.78f))
+            .background(Color(0xFF062348).copy(alpha = 0.62f))
             .clickable { onDismiss() }
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center,
@@ -1144,39 +1545,39 @@ private fun HarmonyLongPressServiceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(HarmonyPalette.CardSurfaceBrush)
-                .border(1.1.dp, HarmonyPalette.Turquoise.copy(alpha = 0.55f), RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(30.dp))
+                .background(HarmonyPalette.ShadeBrush)
+                .border(1.1.dp, Color.White.copy(alpha = 0.50f), RoundedCornerShape(30.dp))
                 .clickable(enabled = false) {}
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIconTile(app = app, size = 50.dp, connected = isLive)
+                AppIconTile(app = app, size = 52.dp, connected = isLive)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(app.labelRes), color = HarmonyPalette.PearlText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(protocolTagFor(app.id), color = HarmonyPalette.SaffronGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(app.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(protocolTagFor(app.id), color = HarmonyPalette.Turquoise, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
-                HarmonyStatusBadge(if (isLive) "متصل" else "آماده", if (isLive) HarmonyPalette.Emerald else HarmonyPalette.Turquoise)
+                HarmonyStatusBadge(if (isLive) "متصل" else "آماده", if (isLive) HarmonyPalette.Emerald else HarmonyPalette.HarmonyBlue)
             }
 
-            Box(Modifier.fillMaxWidth().height(0.8.dp).background(Color.White.copy(alpha = 0.12f)))
+            Box(Modifier.fillMaxWidth().height(0.8.dp).background(Color.White.copy(alpha = 0.24f)))
 
-            ContextActionRow(Icons.Default.OpenInNew, "باز کردن ابزار", HarmonyPalette.Turquoise, onOpen)
+            ContextActionRow(Icons.Default.OpenInNew, "باز کردن ابزار", Color.White, onOpen)
             ContextActionRow(
                 Icons.Default.NetworkCheck,
-                if (tune.bestWarpEndpoint.isNotBlank()) "بهینه‌سازی بی‌صدا (${tune.bestWarpEndpoint})" else "بهینه‌سازی بی‌صدا برای اینترنت فعلی",
+                if (tune.bestWarpEndpoint.isNotBlank()) "بهینه‌سازی (${tune.bestWarpEndpoint})" else "بهینه‌سازی برای اینترنت فعلی",
                 HarmonyPalette.SaffronGold,
                 onSilentOptimize,
             )
             if (tune.bestWarpEndpoint.isNotBlank() || tune.bestCfIp.isNotBlank()) {
                 ContextActionRow(Icons.Default.ContentCopy, "کپی سریع‌ترین آی‌پی/پورت سالم", HarmonyPalette.Emerald, onCopyBestEndpoint)
             }
-            ContextActionRow(Icons.Default.PushPin, if (isPinned) "حذف از داک پایین" else "پین در داک سریع پایین", HarmonyPalette.HarmonyBlue, onTogglePin)
+            ContextActionRow(Icons.Default.PushPin, if (isPinned) "حذف از داک پایین" else "پین در داک پایین", HarmonyPalette.HarmonySky, onTogglePin)
             ContextActionRow(Icons.Default.Layers, "ترکیب در زنجیرهٔ ۲پل / ۳پل", HarmonyPalette.Amethyst, onOpenMultiHop)
             ContextActionRow(Icons.Default.Dns, "جفت‌سازی با DNS هوشمند", HarmonyPalette.Turquoise, onOpenSmartDns)
-            ContextActionRow(Icons.Default.VpnKey, "ثبت‌نام / دریافت توکن سرویس‌ها", HarmonyPalette.SaffronGold, onOpenServiceHub)
+            ContextActionRow(Icons.Default.VpnKey, "ثبت‌نام / دریافت توکن سرویس‌ها", HarmonyPalette.HarmonyOrange, onOpenServiceHub)
             ContextActionRow(Icons.Default.Widgets, "ساخت ویجت دسکتاپ گوشی", HarmonyPalette.RoseCoral, onOpenWidgets)
         }
     }
@@ -1184,18 +1585,20 @@ private fun HarmonyLongPressServiceCard(
 
 @Composable
 private fun ContextActionRow(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .harmonyPressZoom(src, 1.035f)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .clickable { onClick() }
+            .background(Color.White.copy(alpha = 0.16f))
+            .clickable(interactionSource = src, indication = null, onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
         Spacer(Modifier.width(12.dp))
-        Text(label, color = HarmonyPalette.PearlText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1216,14 +1619,15 @@ private fun HarmonySmartDock(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color(0xFF0C1524).copy(alpha = 0.92f))
+                .shadow(12.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black.copy(alpha = 0.22f))
+                .clip(RoundedCornerShape(30.dp))
+                .background(HarmonyPalette.DockBrush)
                 .border(
-                    width = 1.dp,
+                    width = 1.1.dp,
                     brush = Brush.horizontalGradient(
-                        listOf(HarmonyPalette.Turquoise.copy(alpha = 0.45f), HarmonyPalette.SaffronGold.copy(alpha = 0.35f))
+                        listOf(Color.White.copy(alpha = 0.65f), Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.60f))
                     ),
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(30.dp),
                 )
                 .padding(horizontal = 10.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -1231,10 +1635,14 @@ private fun HarmonySmartDock(
         ) {
             dockApps.forEach { app ->
                 val isLive = app.id in liveEngines
+                val src = remember { MutableInteractionSource() }
                 Column(
                     modifier = Modifier
+                        .harmonyPressZoom(src, 1.22f)
                         .clip(RoundedCornerShape(16.dp))
                         .combinedClickable(
+                            interactionSource = src,
+                            indication = null,
                             onClick = { onOpenApp(app) },
                             onLongClick = { onLongPressApp(app) },
                         )
@@ -1245,9 +1653,9 @@ private fun HarmonySmartDock(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = stringResource(app.labelRes),
-                        color = if (isLive) HarmonyPalette.Turquoise else HarmonyPalette.MutedText,
+                        color = Color.White,
                         fontSize = 9.5.sp,
-                        fontWeight = if (isLive) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (isLive) FontWeight.ExtraBold else FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

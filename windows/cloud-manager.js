@@ -543,7 +543,7 @@ class CloudManager {
             try {
                 const url = `${acc.workerUrl}/sub/raw/${acc.sub_path}?app=xray`;
                 allLogs.push(`[🔍] در حال درخواست کانفیگ از: ${acc.workerUrl}`);
-                const res = await gtFetch(url, { timeoutMs: 25000 });
+                const res = await gtFetch(url, { timeoutMs: 6000 });
                 if (!res.ok) {
                     allLogs.push(`[❌] خطای سرور (${res.status}) در هنگام دریافت کانفیگ از ${acc.workerUrl}`);
                     return [];

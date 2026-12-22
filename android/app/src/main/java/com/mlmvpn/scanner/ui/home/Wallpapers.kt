@@ -67,7 +67,7 @@ data class WallpaperPreset(
 object Wallpapers {
 
     const val CUSTOM_ID = "custom"
-    const val DEFAULT_ID = "parseh_obsidian"
+    const val DEFAULT_ID = "harmony_azure"
     const val PREF_KEY = "wallpaper_id"
     const val BLUR_KEY = "wallpaper_blur"
 
@@ -76,6 +76,25 @@ object Wallpapers {
      * so white icons stay high-contrast and readable without a scrim.
      */
     val PRESETS: List<WallpaperPreset> = listOf(
+        WallpaperPreset(
+            "harmony_azure", "هارمونی آبی هواوی", "Harmony Azure",
+            base = Color(0xFF0A4DA2),
+            blobs = listOf(
+                Blob(0.18f, 0.14f, 0.88f, Color(0xFF14B8FF)),
+                Blob(0.84f, 0.34f, 0.82f, Color(0xFF00D6B9)),
+                Blob(0.42f, 0.84f, 0.80f, Color(0xFF0A59F7)),
+                Blob(0.82f, 0.90f, 0.56f, Color(0xFF38BDF8)),
+            ),
+        ),
+        WallpaperPreset(
+            "harmony_emerald", "هارمونی زمردی", "Harmony Emerald",
+            base = Color(0xFF0A6B84),
+            blobs = listOf(
+                Blob(0.22f, 0.12f, 0.86f, Color(0xFF10B981)),
+                Blob(0.82f, 0.28f, 0.78f, Color(0xFF00E5FF)),
+                Blob(0.50f, 0.90f, 0.84f, Color(0xFF0284C7)),
+            ),
+        ),
         WallpaperPreset(
             "parseh_obsidian", "ابسیدین پرسه", "Parseh Obsidian",
             base = Color(0xFF090D16),

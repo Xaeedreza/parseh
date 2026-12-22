@@ -31,7 +31,7 @@
   var MENUS = {
     app: function () {
       return [
-        { label: 'درباره‌ی MLMVPN', action: function () { call('showModal', 'about-modal'); } },
+        { label: 'درباره‌ی پرسه', action: function () { call('showModal', 'about-modal'); } },
         { label: 'تازه‌های نسخه', action: function () { MV.wm.open('changelog'); } },
         { label: 'بررسی سیستم…', action: function () { MV.wm.open('syscheck'); } },
         { sep: true },
@@ -125,15 +125,15 @@
         { label: 'راهنمای برنامه', action: function () { MV.wm.open('guide'); } },
         { label: 'دیاگ اینترنت', action: function () { MV.wm.open('netdiag'); } },
         { sep: true },
-        { label: 'کانال تلگرام MLMVPN', action: function () { window.open('https://t.me/mlmvpn', '_blank'); } },
-        { label: 'یوتیوب marketmlm', action: function () { window.open('https://youtube.com/@marketmlm', '_blank'); } },
+        { label: 'مخزن رسمی پرسه', action: function () { window.open('https://github.com/Xaeedreza/parseh', '_blank'); } },
+        { label: 'انتشارهای پرسه', action: function () { window.open('https://github.com/Xaeedreza/parseh/releases', '_blank'); } },
       ];
     },
   };
 
   async function quit() {
     var ok = typeof window.uiConfirm === 'function'
-      ? await window.uiConfirm({ title: 'خروج کامل از MLMVPN؟', message: 'همه‌ی اتصال‌ها و تونل‌ها قطع می‌شوند و برنامه از سینی ویندوز هم بسته می‌شود.', confirmLabel: 'خروج', cancelLabel: 'لغو', danger: true })
+      ? await window.uiConfirm({ title: 'خروج کامل از پرسه؟', message: 'همه‌ی اتصال‌ها و تونل‌ها قطع می‌شوند و برنامه از سینی ویندوز هم بسته می‌شود.', confirmLabel: 'خروج', cancelLabel: 'لغو', danger: true })
       : true;
     if (ok) ipc('app:quit');
   }
@@ -216,7 +216,7 @@
     var logo = document.createElement('img');
     logo.className = 'mv-mb-logo';
     logo.src = 'icon.png';
-    logo.alt = 'MLMVPN';
+    logo.alt = 'Parseh';
     logo.dataset.noDrag = '';
     logo.addEventListener('click', function () { openMenu('app', appBtn); });
     start.appendChild(logo);

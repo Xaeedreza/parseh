@@ -1,6 +1,6 @@
 {
   "name": "parseh",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Parseh (پرسه) — Multi-engine anti-censorship & default anti-sanction suite for Windows & macOS",
   "main": "main.js",
   "scripts": {
@@ -93,7 +93,7 @@
     },
     "dmg": {
       "artifactName": "Parseh-${version}-macOS-${arch}.${ext}",
-      "title": "Parseh 4.1.0"
+      "title": "Parseh 4.1.1"
     },
     "nsis": {
       "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
@@ -197,6 +197,7 @@
       "sovereign-engines-manager.js",
       "sovereign-sync-manager.js",
       "sovereign-routes.js",
+      "harmony-context-route.js",
       "netdiag/**/*",
       "main.js",
       "package.json",
@@ -278,16 +279,16 @@
     "tailwindcss": "^3.4.1"
   },
   "keywords": [],
-  "author": "Ehsan (MLMVPN)",
+  "author": "Parseh",
   "license": "SEE LICENSE IN LICENSE",
   "type": "commonjs",
-  "homepage": "https://github.com/mlmvpn/mlmvpn_windows",
+  "homepage": "https://github.com/Xaeedreza/parseh",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlmvpn/mlmvpn_windows.git"
+    "url": "https://github.com/Xaeedreza/parseh.git"
   },
   "bugs": {
-    "url": "https://github.com/mlmvpn/mlmvpn_windows/issues"
+    "url": "https://github.com/Xaeedreza/parseh/issues"
   },
   "engines": {
     "node": ">=18"

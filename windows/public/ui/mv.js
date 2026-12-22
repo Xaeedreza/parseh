@@ -1,5 +1,5 @@
 /* =====================================================================
-   MLMVPN UI runtime — the behaviour half of the design system.
+   Parseh UI runtime — the behaviour half of the design system.
    ---------------------------------------------------------------------
    Loaded right after persistent-storage.js, before any panel initialises.
 
@@ -212,7 +212,7 @@
     el.innerHTML =
       '<span class="mv-banner-ic" style="--tint:' + tone.tint + '"><i class="' + tone.icon + '"></i></span>' +
       '<div class="mv-banner-body">' +
-        '<div class="mv-banner-title"><b class="mv-latin">MLMVPN</b><span>اکنون</span></div>' +
+        '<div class="mv-banner-title"><b class="mv-latin">Parseh</b><span>اکنون</span></div>' +
         '<div class="mv-banner-text"></div>' +
       '</div>';
     el.querySelector('.mv-banner-text').textContent = text;

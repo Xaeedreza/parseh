@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "product": "Parseh",
-  "latestVersion": "4.1.0",
-  "latestVersionCode": 101,
-  "latestTag": "v4.1.0-parseh",
-  "minSupportedVersion": "4.1.0",
-  "deprecatedBelowVersion": "4.1.0",
+  "latestVersion": "4.1.1",
+  "latestVersionCode": 102,
+  "latestTag": "v4.1.1-parseh",
+  "minSupportedVersion": "4.1.1",
+  "deprecatedBelowVersion": "4.1.1",
   "forceUpdate": true,
-  "releaseUrl": "https://github.com/Xaeedreza/parseh/releases/tag/v4.1.0-parseh",
-  "titleFa": "نسخهٔ جدید پرسه ۴.۱ (HarmonyOS) منتشر شد",
-  "messageFa": "نسخهٔ ۴.۰ منسوخ شده است. برای دریافت تجربهٔ واقعی HarmonyOS با پوشه‌های بزرگ هوشمند و منوهای لمس طولانی روی تمام ابزارها، تغییر نام کامل کانفیگ‌ها به پرسه و موتور بهینه‌سازی بی‌صدای اینترنت (ویژه مخابرات و خطوط سخت‌گیر)، به نسخهٔ ۴.۱.۰ به‌روزرسانی کنید.",
-  "titleEn": "Parseh 4.1 (HarmonyOS) Update Required",
-  "messageEn": "Version 4.0 is deprecated. Update to Parseh 4.1.0 for the authentic HarmonyOS desktop with large folders and long-press Service Cards, full Parseh config rebranding, and silent Adaptive ISP/WARP tuning.",
-  "updatedAt": "2026-12-22T09:31:00Z"
+  "releaseUrl": "https://github.com/Xaeedreza/parseh/releases/tag/v4.1.1-parseh",
+  "titleFa": "نسخهٔ جدید پرسه ۴.۱.۱ منتشر شد",
+  "messageFa": "برای تجربهٔ تازهٔ طراحی روشن HarmonyOS با کنترل‌سنتر کشویی، کشوی ابزارها و قفل پترن/PIN، ویجت زندهٔ آب‌وهوا و اخبار کشور خروج VPN، و رفع کامل گیرکردن V2Ray و افت سرعت در خطوط مخابرات، به نسخهٔ ۴.۱.۱ به‌روزرسانی کنید.",
+  "titleEn": "Parseh 4.1.1 Update Available",
+  "messageEn": "Update to Parseh 4.1.1 for the luminous HarmonyOS interface with swipe-down Control Center, App Drawer and Pattern/PIN lock, VPN-region live Weather & News widgets, faster V2Ray startup, and adaptive TCI/fixed-line stability fixes.",
+  "updatedAt": "2026-12-22T12:00:00Z"
 }

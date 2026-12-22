@@ -447,6 +447,33 @@ object XrayJsonGenerator {
         // version of this switch (remove the fingerprint, set a cipher list) did nothing.
         CfUnfilter.shape(stream, config, tlsUnfilter)
         if (tlsUnfilter) com.mlmvpn.scanner.engines.cfnet.CfNetManager.current()?.apply(stream, config, stage)
+        // Actively apply tuned ClientHello fragmentation on strict ISPs (e.g. TCI / Mokhaberat)
+        // when no explicit finalmask or ECH is already present, so Instagram/media streams don't stall.
+        if (
+            com.mlmvpn.scanner.engines.adaptive.AdaptiveIspTuner.shouldAutoFragment() &&
+            !CfUnfilter.isLocalFront(config) &&
+            config.tls.equals("tls", ignoreCase = true) &&
+            config.ech.isBlank() &&
+            !stream.has("finalmask")
+        ) {
+            stream.put(
+                "finalmask",
+                JSONObject().put(
+                    "tcp",
+                    JSONArray().put(
+                        JSONObject()
+                            .put("type", "fragment")
+                            .put(
+                                "settings",
+                                JSONObject()
+                                    .put("packets", "tlshello")
+                                    .put("lengths", JSONArray().put("20").put("80"))
+                                    .put("delays", JSONArray().put("10").put("20"))
+                            )
+                    )
+                )
+            )
+        }
         if (CfUnfilter.isLocalFront(config)) CfUnfilter.shapeForLocalFront(stream)
         return stream
     }
@@ -557,7 +584,7 @@ object XrayJsonGenerator {
                 })
                 put("sniffing", JSONObject().apply {
                     put("enabled", true)
-                    put("destOverride", JSONArray().put("http").put("tls").put("fakedns"))
+                    put("destOverride", JSONArray().put("http").put("tls").put("quic").put("fakedns"))
                 })
             }
             inbounds.put(tunInbound)
@@ -638,8 +665,11 @@ object XrayJsonGenerator {
         // prioritizeIPv6 stays false and only A records are pinned: plenty of Iranian mobile
         // networks advertise broken IPv6, and preferring it there would trade one stall for
         // another.
-        if (pinnedHostIps[config.address]?.isNotEmpty() == true) {
-            streamSettings.put("sockopt", JSONObject().apply {
+        val sockopt = JSONObject().apply {
+            put("tcpNoDelay", true)
+            put("tcpKeepAliveIdle", 30)
+            put("tcpKeepAliveInterval", 15)
+            if (pinnedHostIps[config.address]?.isNotEmpty() == true) {
                 put("domainStrategy", "ForceIP")
                 put("happyEyeballs", JSONObject().apply {
                     put("tryDelayMs", 300)
@@ -647,8 +677,9 @@ object XrayJsonGenerator {
                     put("interleave", 2)
                     put("maxConcurrentTry", 6)
                 })
-            })
+            }
         }
+        streamSettings.put("sockopt", sockopt)
 
         mainOutbound.put("streamSettings", streamSettings)
         mainOutbound.put("tag", "proxy")
@@ -1126,7 +1157,7 @@ object XrayJsonGenerator {
                 })
                 put("sniffing", JSONObject().apply {
                     put("enabled", true)
-                    put("destOverride", JSONArray().put("http").put("tls").put("fakedns"))
+                    put("destOverride", JSONArray().put("http").put("tls").put("quic").put("fakedns"))
                 })
             })
 

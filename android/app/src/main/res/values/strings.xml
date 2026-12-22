@@ -266,7 +266,7 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
     <string name="about_title">About Us</string>
-    <string name="about_desc">The name MLMVPN is derived from its advanced core architecture: the Multi-Layer Multiplexer. We have pushed the boundaries of traditional networking by designing an ultra-intelligent, multi-layered platform instead of relying on a single connection. By simultaneously orchestrating several powerful anti-censorship engines, this application dynamically routes your traffic through the fastest and most secure paths available. Our mission is to provide a highly stable and ultra-fast network that shatters internet restrictions across multiple layers, delivering an unparalleled and truly free web experience.</string>
+    <string name="about_desc">The name Parseh is derived from its advanced core architecture: the Multi-Layer Multiplexer. We have pushed the boundaries of traditional networking by designing an ultra-intelligent, multi-layered platform instead of relying on a single connection. By simultaneously orchestrating several powerful anti-censorship engines, this application dynamically routes your traffic through the fastest and most secure paths available. Our mission is to provide a highly stable and ultra-fast network that shatters internet restrictions across multiple layers, delivering an unparalleled and truly free web experience.</string>
     <string name="about_telegram">Telegram</string>
     <string name="about_github">GitHub</string>
     <string name="about_youtube">YouTube</string>
@@ -636,7 +636,7 @@
     <string name="vpn_selected_apps">Selected Apps</string>
     <string name="vpn_apps_count">%d apps</string>
     <string name="vpn_quick_tile_count">Quick Connect servers</string>
-    <string name="vpn_quick_tile_desc">Add the mlmvpn button to your phone\'s quick settings panel. One tap picks the fastest server from this many recent servers and connects.</string>
+    <string name="vpn_quick_tile_desc">Add the Parseh button to your phone\'s quick settings panel. One tap picks the fastest server from this many recent servers and connects.</string>
     <string name="vpn_mtu_footer">The size of the packets this phone sends, applied to every method: V2Ray, MASQUE, WireGuard, WARP-in-WARP, Psiphon, Tor and VPN Gate. Each one has its own default, measured rather than guessed. Use “Find the best value” on any of them to measure this line instead. Lower it if a connection reports fine but large pages stall; 1280 goes through almost any path. Allowed range 576–1500.</string>
 
     <!-- Display: icon size, theme, backdrop scope -->
@@ -822,8 +822,8 @@
          the picker lists them side by side with nothing else to tell them apart, and the one
          below used to read "NetDoctor" — the name of the project the transport stack was
          ported from — which looked like a second, unrelated app the user had not installed. -->
-    <string name="tile_label_vpn">Mlm Vpn</string>
-    <string name="tile_label_tunnel">Mlm Tunnel</string>
+    <string name="tile_label_vpn">Parseh VPN</string>
+    <string name="tile_label_tunnel">Parseh Tunnel</string>
     <string name="wg_data_check">Verify data actually flows</string>
     <string name="wg_data_check_hint">Waits for real traffic to pass before reporting success. A WireGuard handshake completes on carriers that then drop every data packet, so the handshake alone proves nothing. Turning this off connects faster and makes "connected" mean less.</string>
     <string name="wg_section_verify">Connection check</string>
@@ -856,7 +856,7 @@
     <string name="cf_resources_workers_empty_body">No worker is deployed on this account yet. Install a panel from the Cloud screen.</string>
     <string name="cf_resources_workers_footer">A worker is a server on your Cloudflare account. Deleting one breaks the configs built from it.</string>
     <string name="cf_resources_d1_empty">No D1 database</string>
-    <string name="cf_resources_d1_empty_body">The MLM and Nahan panels create one when they are deployed.</string>
+    <string name="cf_resources_d1_empty_body">The Parseh and Nahan panels create one when they are deployed.</string>
     <string name="cf_resources_d1_failed">Could not read the D1 list</string>
     <string name="cf_resources_d1_footer">Cloudflare caps how many databases a free account may hold. Delete one from the Cloudflare dashboard.</string>
     <string name="cf_resources_kv_empty">No KV namespace</string>
@@ -1206,7 +1206,7 @@
     <string name="measuring_of">Measuring %1$s of %2$s</string>
     <string name="minutes">%1$s minutes</string>
     <string name="minutes_ago"> minutes ago</string>
-    <string name="mlm_account_not_found">MLM account not found!</string>
+    <string name="mlm_account_not_found">Parseh account not found!</string>
     <string name="mlm_gateway">Parseh Gateway</string>
     <string name="mlmvpn_private_list">Parseh private list · </string>
     <string name="months_ago"> months ago</string>
@@ -1524,7 +1524,7 @@
     <string name="used_so_far_usedmb_mb_of_limitstr">Used so far: %1$s MB of %2$s</string>
     <string name="user_created_successfully">User created successfully</string>
     <string name="user_edited_successfully">User edited successfully</string>
-    <string name="user_management_mlm">User management (MLM)</string>
+    <string name="user_management_mlm">User management (Parseh)</string>
     <string name="user_not_found">User not found!</string>
     <string name="username">Username</string>
     <string name="users">Users</string>
@@ -2815,12 +2815,12 @@
     <string name="in_quick_connect_i_get_no_responding">In Quick Connect I get “no responding server was found”. What do I do?</string>
     <string name="in_quick_connect_what_does_the_green">In Quick Connect, what does the green tick next to a server name mean?</string>
     <string name="in_the_nhn_section_when_i_create">In the NHN section, when I create a user with a data and time limit, why does the resulting config not work?</string>
-    <string name="in_your_phone_s_settings_search_type">In your phone\'s settings search, type “trusted credentials” or “certificate”, then pick the “User” tab. Ours is there as “MLM VPN Local CA …”; tap it and choose “Remove”. The exact path for Samsung, Xiaomi, Pixel, Huawei, Oppo/Realme and Vivo is written out separately in tutorial 17. If you want to clear every installed certificate at once, that same page has “Clear credentials” — but note it clears all of them, not only ours. After removal, the second step\'s tick inside the domain-fronting folder clears itself.</string>
+    <string name="in_your_phone_s_settings_search_type">In your phone\'s settings search, type “trusted credentials” or “certificate”, then pick the “User” tab. Ours is there as “Parseh VPN Local CA …”; tap it and choose “Remove”. The exact path for Samsung, Xiaomi, Pixel, Huawei, Oppo/Realme and Vivo is written out separately in tutorial 17. If you want to clear every installed certificate at once, that same page has “Clear credentials” — but note it clears all of them, not only ours. After removal, the second step\'s tick inside the domain-fronting folder clears itself.</string>
     <string name="iran_configs_1_to_8_no_server">• **Iran configs (1 to 8):** no server, for opening ordinary sites and apps. The first thing to try.\n• **Cloud panel (BPB / EDG / Nahan):** your own private server on your own Cloudflare account; the most dependable option for every app, but you have to deploy it once.\n• **Domain fronting:** no server and no cost, but browser-only and it needs a certificate installed.\n• **Gaming tab:** for lowering game ping, not for opening sites.\n• **Emergency:** for when everything is blocked and you cannot even fetch a config.</string>
     <string name="is_installing_this_certificate_dangerous_for_my">Is installing this certificate dangerous for my phone? Can I install my friend\'s certificate?</string>
     <string name="is_there_a_per_app_setting_choosing">Is there a “per-app setting” (choosing which apps go through the VPN)?</string>
     <string name="it_is_the_port_the_app_opens">It is the port the app opens on the phone itself to pass traffic. The default is 10808 and unless you have a particular reason, leave it alone. The important thing is that besides the number you enter, the app also uses “that number + 10000” (for checking connection state and country). That is why some numbers cause trouble even though they look valid — 21000, for instance, clashes with the range the app uses to test servers. If you enter an unsuitable number, the problem is written under the field and the save button will not work until you fix it.</string>
-    <string name="it_means_android_has_not_accepted_the">It means Android has not accepted the certificate yet. There are three common reasons: 1) at the certificate-type step you did not choose “CA certificate” (choosing VPN or Wi-Fi installs it but is no use to us); 2) you picked the wrong file — it has to be MLM-VPN-Certificate.crt; 3) your phone has no screen lock (PIN, pattern or fingerprint) — Android will not install a certificate until you set one. You do not need to close and reopen the app; it checks constantly and ticks the moment the certificate is installed.</string>
+    <string name="it_means_android_has_not_accepted_the">It means Android has not accepted the certificate yet. There are three common reasons: 1) at the certificate-type step you did not choose “CA certificate” (choosing VPN or Wi-Fi installs it but is no use to us); 2) you picked the wrong file — it has to be Parseh-VPN-Certificate.crt; 3) your phone has no screen lock (PIN, pattern or fingerprint) — Android will not install a certificate until you set one. You do not need to close and reopen the app; it checks constantly and ticks the moment the certificate is installed.</string>
     <string name="it_means_that_server_s_country_is">It means that server\'s country is no longer the list\'s claim but a measurement. After you actually connect to a server, the app asks Cloudflare from inside that tunnel where the traffic came out. If the answer differs from the old flag, the server is moved to its real country for good and you are told. The reason is that when someone picks a country, the point is to come out in that country.</string>
     <string name="managing_nahan_users_making_configs_for_friends">Managing Nahan users (making configs for friends)</string>
     <string name="no_tutorial_matched_that_phrase_the_search">No tutorial matched that phrase. The search covers both titles and tutorial text, </string>
@@ -2836,7 +2836,7 @@
     <string name="that_error_means_your_cloudflare_token_is">That error means your Cloudflare token is wrong or has expired. Recreate the token exactly as the video guides show and enter it in the app again.</string>
     <string name="that_is_usually_a_clash_with_the">That is usually a clash with the previous version. Uninstall the old version completely first, then install the new one.</string>
     <string name="that_is_usually_down_to_dns_or">That is usually down to DNS or MTU settings. Newer versions try to improve it, but switching protocol (from BPB to Edge or the other way round) can help.</string>
-    <string name="that_message_means_you_took_the_wrong">That message means you took the wrong route. Android 11 and above blocks certificate installation from inside apps entirely. The right way is what the app itself says: tap “Save the certificate to Downloads” first, then from Android settings → Install a certificate → CA certificate, pick MLM-VPN-Certificate.crt from the Download folder.</string>
+    <string name="that_message_means_you_took_the_wrong">That message means you took the wrong route. Android 11 and above blocks certificate installation from inside apps entirely. The right way is what the app itself says: tap “Save the certificate to Downloads” first, then from Android settings → Install a certificate → CA certificate, pick Parseh-VPN-Certificate.crt from the Download folder.</string>
     <string name="that_usually_means_the_country_you_picked">That usually means the country you picked has few working servers. Set the country box to “All countries” and search again. If instead you get “no servers were fetched”, the problem is different: access to the list source is blocked, so connect one of the anti-sanction options or an Iran config first, then tap the refresh button next to the country picker.</string>
     <string name="that_was_fixed_in_update_1_0">That was fixed in update 1.0.5.</string>
     <string name="the_app_is_tuned_for_most_android">The app is tuned for most Android versions, but if a particular version misbehaves, make sure you are on the latest update or clear the app\'s cache.</string>
@@ -2862,7 +2862,7 @@
     <string name="why_will_the_new_version_not_install">Why will the new version not install, and why do I get a “Package conflicts” error?</string>
     <string name="yes_since_version_1_0_5_it">Yes, since version 1.0.5 it is optimised for Android smart TVs.</string>
     <string name="yes_the_app_has_it_go_to">Yes, the app has it — go to Settings, then VPN settings.</string>
-    <string name="you_can_add_the_mlmvpn_tile_to">You can add the “mlmvpn” tile to your phone\'s quick settings panel (swipe down from the top → edit/add tiles). One tap turns the VPN on or off; on turning it on, the delay of your last few servers is measured and you are connected to the fastest. You can change how many servers are tested (20 by default) in Settings → VPN settings. Note: the first time, you have to connect the VPN once from inside the app so permission is granted.</string>
+    <string name="you_can_add_the_mlmvpn_tile_to">You can add the “Parseh” tile to your phone\'s quick settings panel (swipe down from the top → edit/add tiles). One tap turns the VPN on or off; on turning it on, the delay of your last few servers is measured and you are connected to the fastest. You can change how many servers are tested (20 by default) in Settings → VPN settings. Note: the first time, you have to connect the VPN once from inside the app so permission is granted.</string>
     <string name="vpn_permission_denied">VPN permission denied</string>
     <string name="checking_ping">Checking ping…</string>
     <string name="starting_real_delay_test">Starting the real delay test…</string>
@@ -2961,13 +2961,13 @@ The per-app list in Advanced VPN is the other way round and is often the better 
     <string name="sni_measuring_progress">Measuring… %1$s of %2$s</string>
     <string name="sni_trying_method">Trying connection method %1$s of %2$s…</string>
     <string name="sni_build_configs">Build SNI configs</string>
-    <string name="sni_build_footer">Cloud panel configs only — BPB, EDG, Nahan and MLM, combined ones included. The SNI engine dials a Cloudflare edge and lets the edge route the rest, so a config whose own server does not sit behind that edge cannot be reached this way and is not offered. Your originals are left exactly as they are: each one is copied into a new config pointed at the local SNI engine, and the copies go into their own folder. Configs that already exist are skipped, so running this twice does not duplicate them.</string>
+    <string name="sni_build_footer">Cloud panel configs only — BPB, EDG, Nahan and Parseh, combined ones included. The SNI engine dials a Cloudflare edge and lets the edge route the rest, so a config whose own server does not sit behind that edge cannot be reached this way and is not offered. Your originals are left exactly as they are: each one is copied into a new config pointed at the local SNI engine, and the copies go into their own folder. Configs that already exist are skipped, so running this twice does not duplicate them.</string>
     <string name="sni_picker_footer">Milliseconds appear here once you have run a measurement. A config with no answer is not necessarily broken — it may just be the entry point that is blocked, which the scan below the dial is for.</string>
     <string name="sni_delete_selected">Delete the selected config</string>
     <string name="sni_delete_all">Delete every SNI config (%1$s)</string>
     <string name="sni_delete_footer">This removes the SNI copies only. The configs they were built from stay exactly where they are, and you can build them again whenever you want.</string>
     <string name="sni_configs_deleted">%1$s SNI configs deleted</string>
-    <string name="sni_no_cloud_config">There is no cloud config to convert. SNI configs are built from the panels — BPB, EDG, Nahan and MLM, combined ones included — because the SNI engine reaches a server through a Cloudflare edge, and only a config that lives behind that edge can be reached that way.</string>
+    <string name="sni_no_cloud_config">There is no cloud config to convert. SNI configs are built from the panels — BPB, EDG, Nahan and Parseh, combined ones included — because the SNI engine reaches a server through a Cloudflare edge, and only a config that lives behind that edge can be reached that way.</string>
     <!-- ==== Settings > Software update ==== -->
     <string name="settings_software_update">Software update</string>
     <string name="settings_software_update_desc">Check for a new version and install it</string>
@@ -3845,7 +3845,7 @@ The per-app list in Advanced VPN is the other way round and is often the better 
     <string name="studio_bulk_new_title">Many users at once</string>
     <string name="studio_bulk_new_sub">A prefix and a count, and everybody gets the same terms. Each one is created, given a config and handed a link — the same three steps as one person, repeated.</string>
     <string name="studio_bulk_new_prefix">Name prefix</string>
-    <string name="studio_bulk_new_prefix_hint">mlm-</string>
+    <string name="studio_bulk_new_prefix_hint">parseh-</string>
     <string name="studio_bulk_new_count">How many</string>
     <string name="studio_bulk_new_start">Start numbering at</string>
     <string name="studio_bulk_new_preview">%1$s … %2$s — %3$s people</string>
@@ -4846,7 +4846,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="warp_ladder_none">None of MASQUE, WireGuard and WARP-in-WARP gets through on this internet right now; try Quick Connect.</string>
     <!-- MAE — MLM Adaptive Engine -->
     <string name="mae_short">MAE</string>
-    <string name="mae_title">MLM Adaptive Engine</string>
+    <string name="mae_title">Parseh Adaptive Engine</string>
     <string name="mae_onboard_title">Which apps and sites do you use most?</string>
     <string name="mae_onboard_subtitle">Pick what matters to you. MAE finds the fastest working path for each one on your network.</string>
     <string name="mae_onboard_installed">On this phone</string>
@@ -5002,7 +5002,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="settings_crash_auto_desc">When the app closes because of an error, the error and your device model are sent to the developers. Nothing from your configs or your traffic.</string>
     <!-- FLUX -->
     <string name="flux_title_short">FLUX</string>
-    <string name="flux_title">MLM FLUX Engine</string>
+    <string name="flux_title">Parseh FLUX Engine</string>
     <string name="flux_country">Country</string>
     <string name="flux_country_auto">Automatic</string>
     <string name="flux_country_here">Works on this network</string>
@@ -5163,10 +5163,10 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="doc_works">What works on this internet</string>
     <string name="doc_stages">Results</string>
     <string name="doc_report">Report</string>
-    <string name="doc_report_footer">Send the file in the mlmvpn group so we can fix this for everyone. It has no personal information.</string>
+    <string name="doc_report_footer">Send the file in the Parseh community so we can fix this for everyone. It has no personal information.</string>
     <string name="doc_share">Send report file</string>
     <string name="doc_save">Save file</string>
-    <string name="doc_group">Open mlmvpn group</string>
+    <string name="doc_group">Open Parseh community</string>
     <string name="doc_view">View report text</string>
     <string name="doc_saved">File saved</string>
     <string name="doc_save_failed">Could not save the file</string>
@@ -5509,7 +5509,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="cfnet_panel_netra">Config subscription panel</string>
     <string name="cfnet_panel_gozargah">Connection management panel</string>
     <string name="cfnet_panel_nova">Simple panel</string>
-    <string name="cfnet_panel_mlm">Config Studio / MLM panel</string>
+    <string name="cfnet_panel_mlm">Config Studio / Parseh panel</string>
     <string name="cfnet_config_header">Get configs from panels</string>
     <string name="cfnet_config_footer">Only the panels installed on this account are listed. Configs are saved as a Cloud group.</string>
     <string name="cfnet_config_go">Get configs</string>
@@ -5538,7 +5538,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="mlm_get_xhttp">Get XHTTP config</string>
     <string name="mlm_xhttp_checking">Making it and testing it on this network…</string>
     <string name="mlm_xhttp_ready">The XHTTP config carried real data on this network and was added to your configs.</string>
-    <string name="mlm_xhttp_outdated">Update the MLM panel first (the Update row below); XHTTP needs its new version.</string>
+    <string name="mlm_xhttp_outdated">Update the Parseh panel first (the Update row below); XHTTP needs its new version.</string>
     <string name="mlm_xhttp_not_working">The XHTTP config did not carry data on this network, so it was not added.</string>
     <string name="mlm_xhttp_no_config">The panel gave no config to make XHTTP from.</string>
     <string name="mlm_xhttp_failed">Getting the XHTTP config failed; try again.</string>
@@ -5753,7 +5753,7 @@ After that it builds the combinations itself, measures every one with a real req
     <string name="gereh_wipe_remove">Remove Gereh completely</string>
     <string name="gereh_wipe_clear_info">Every message, photo, video and file in Gereh is deleted from this phone, with the posts of the Telegram channels you follow there. Your account, contacts, groups and channels stay, empty, and the official channel and group keep their posts. This cannot be undone.</string>
     <string name="gereh_wipe_account_info">This phone first leaves all your groups and channels (their members see it), then everything of Gereh on it is deleted: account, contacts, messages and files. Gereh has no server, so this is your whole account; your contacts keep your old card. Opening Gereh again makes a new account. This cannot be undone.</string>
-    <string name="gereh_wipe_remove_info">Like deleting the account, and Gereh is taken out of Parseh: no tile, no notifications, nothing in the background, as if MLMVPN never had it. Gereh\'s program files (about 36 MB) are part of the installed app, and Android does not let an app delete those. Settings › Bring Gereh back returns it.</string>
+    <string name="gereh_wipe_remove_info">Like deleting the account, and Gereh is taken out of Parseh: no tile, no notifications, nothing in the background, as if Parseh never had it. Gereh\'s program files (about 36 MB) are part of the installed app, and Android does not let an app delete those. Settings › Bring Gereh back returns it.</string>
     <string name="gereh_wipe_yes">Delete</string>
     <string name="gereh_wipe_no">Cancel</string>
     <string name="gereh_wipe_clearing">Clearing Gereh\'s data…</string>

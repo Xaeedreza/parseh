@@ -164,8 +164,7 @@ class MainActivity : AppCompatActivity() {
                                 .fillMaxSize()
                                 .onSizeChanged { windowSizePx = it }
                                 .background(
-                                    if (darkTheme) androidx.compose.ui.graphics.Color(0xFF121212)
-                                    else androidx.compose.ui.graphics.Color(0xFF1C1C1E)
+                                    androidx.compose.ui.graphics.Color(0xFF0A4DA2)
                                 )
                         ) {
                             androidx.compose.runtime.CompositionLocalProvider(
@@ -183,7 +182,9 @@ class MainActivity : AppCompatActivity() {
                                     com.mlmvpn.scanner.ui.IntroState.played
                                 )
                             }
-                            com.mlmvpn.scanner.ui.AppScreen()
+                            com.mlmvpn.scanner.ui.home.HarmonyLockGate {
+                                com.mlmvpn.scanner.ui.AppScreen()
+                            }
                             if (!splashDone.value) {
                                 com.mlmvpn.scanner.ui.SplashScreen(
                                     onFinished = {

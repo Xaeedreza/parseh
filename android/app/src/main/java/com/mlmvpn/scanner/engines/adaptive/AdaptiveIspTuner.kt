@@ -89,6 +89,17 @@ object AdaptiveIspTuner {
     private val _state = MutableStateFlow(TuneState())
     val state: StateFlow<TuneState> = _state.asStateFlow()
 
+    /** Active policy hooks consumed directly by XrayJsonGenerator & MyVpnService. */
+    fun isStrictNetwork(): Boolean = _state.value.strictness == Strictness.HIGH
+
+    fun shouldAutoFragment(): Boolean = _state.value.strictness == Strictness.HIGH
+
+    fun recommendedMtu(fallbackMtu: Int): Int = when (_state.value.strictness) {
+        Strictness.HIGH -> minOf(fallbackMtu, 1280)
+        Strictness.MEDIUM -> minOf(fallbackMtu, 1320)
+        Strictness.NORMAL -> minOf(fallbackMtu, 1360)
+    }.coerceAtLeast(1280)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var initialized = false
 

@@ -836,8 +836,8 @@ async function generateXrayConfig(baseConfigUri, cleanIp, cleanPort, realIp, onL
             }
         },
         inbounds: [
-            { port: configuredPorts().socks, listen: configuredPorts().listen, protocol: "socks", settings: { udp: true }, sniffing: { enabled: true, destOverride: ["http", "tls"] } },
-            { port: configuredPorts().http, listen: configuredPorts().listen, protocol: "http", sniffing: { enabled: true, destOverride: ["http", "tls"] } },
+            { port: configuredPorts().socks, listen: configuredPorts().listen, protocol: "socks", settings: { udp: true }, sniffing: { enabled: true, destOverride: ["http", "tls", "quic"] } },
+            { port: configuredPorts().http, listen: configuredPorts().listen, protocol: "http", sniffing: { enabled: true, destOverride: ["http", "tls", "quic"] } },
             { listen: "127.0.0.1", port: 20085, protocol: "dokodemo-door", settings: { address: "127.0.0.1" }, tag: "api" }
         ],
         outbounds: [
@@ -890,9 +890,23 @@ async function generateXrayConfig(baseConfigUri, cleanIp, cleanPort, realIp, onL
     // `direct`/`block` are deliberately left alone so bypassed traffic (geoip:ir, DNS, the
     // clean IP) still goes out natively — routing it through the tunnel would be slower and
     // would defeat the bypass rules above.
+    // TCP keepalive & no-delay on proxy outbounds so strict ISPs (e.g. TCI / Mokhaberat)
+    // do not silently kill mid-stream sockets (Instagram/media loading 1 item then stalling).
+    let hasWarpChain = false;
+    outbounds.forEach(o => {
+        if (!o || o.protocol === 'freedom' || o.protocol === 'blackhole') return;
+        o.streamSettings = o.streamSettings || {};
+        o.streamSettings.sockopt = Object.assign({
+            tcpNoDelay: true,
+            tcpKeepAliveIdle: 30,
+            tcpKeepAliveInterval: 15,
+        }, o.streamSettings.sockopt || {});
+    });
+
     try {
         const chain = require('./aether-manager').getChainOutbound();
         if (chain) {
+            hasWarpChain = true;
             config.outbounds.push(chain.outbound);
             config.outbounds.forEach(o => {
                 if (o.tag !== chain.tag && o.tag !== 'direct' && o.tag !== 'block') {
@@ -903,6 +917,15 @@ async function generateXrayConfig(baseConfigUri, cleanIp, cleanPort, realIp, onL
         }
     } catch (e) {
         onLog(`[CONFIG] ⚠️ زنجیره‌ی وارپ اعمال نشد: ${e.message}`);
+    }
+
+    // Drop QUIC / UDP:443 on non-WARP Xray paths so Instagram, Meta CDNs, YouTube and browsers
+    // fall back immediately to resilient TCP HTTP/2 instead of stalling on throttled UDP:443.
+    if (!hasWarpChain) {
+        config.routing.rules.push(
+            { type: "field", network: "udp", protocol: ["quic"], outboundTag: "block" },
+            { type: "field", network: "udp", port: "443", outboundTag: "block" }
+        );
     }
 
     // Routing Mode
@@ -1069,31 +1092,11 @@ function enableSystemProxy(enable, port = getPorts().http, { bypass = [] } = {})
                 await regAdd(['/v', 'ProxyEnable', '/t', 'REG_DWORD', '/d', '0', '/f']);
             }
 
-            // Tell WinINET to re-read what we just wrote; without this a browser keeps using
-            // the previous setting until it is restarted.
-            const os = require('os');
-            const psScript = `
-$signature = @'
-[DllImport("wininet.dll")]
-public static extern bool InternetSetOption(int hInternet, int dwOption, int lpBuffer, int dwBufferLength);
-'@
-$type = Add-Type -MemberDefinition $signature -Name wininet -Namespace proxy -PassThru
-$type::InternetSetOption(0, 39, 0, 0)
-$type::InternetSetOption(0, 37, 0, 0)
-`;
-            // A fixed filename in a world-writable folder, rewritten by every call: two
-            // overlapping proxy changes used to race on it, and the loser executed a
-            // half-written script. Per-call name, removed when it has run.
-            const scriptPath = path.join(os.tmpdir(), `mv_refresh_proxy_${process.pid}_${Date.now()}.ps1`);
+            // Tell WinINET immediately via rundll32 (avoids spawning PowerShell + C# Add-Type compile on every connect/disconnect).
             await new Promise((resolve) => {
-                fs.writeFile(scriptPath, psScript, () => resolve());
-            });
-            await new Promise((resolve) => {
-                execFile('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
-                    { windowsHide: true, timeout: 15000 }, () => {
-                        fs.unlink(scriptPath, () => {});
-                        resolve();
-                    });
+                execFile('rundll32.exe', ['wininet.dll,InternetSetOption', '0', '39', '0', '0'], { windowsHide: true, timeout: 4000 }, () => {
+                    execFile('rundll32.exe', ['wininet.dll,InternetSetOption', '0', '37', '0', '0'], { windowsHide: true, timeout: 4000 }, () => resolve());
+                });
             });
         } catch (e) {
             console.error('System Proxy Error:', e.message);
@@ -1170,15 +1173,16 @@ async function killXrayProcess() {
  * So the start waits for the SOCKS inbound to accept a connection, exactly as the tunnel
  * path already does before it dares point the default route at that port.
  */
-function waitForXrayUp(port, budgetMs = 6000) {
+function waitForXrayUp(port, budgetMs = 6000, isExited = () => false) {
     const deadline = Date.now() + budgetMs;
     return new Promise((resolve) => {
         const attempt = () => {
+            if (isExited()) return resolve(false);
             const sock = new net.Socket();
             sock.setTimeout(500);
             const again = () => {
                 sock.destroy();
-                if (Date.now() >= deadline) return resolve(false);
+                if (isExited() || Date.now() >= deadline) return resolve(false);
                 setTimeout(attempt, 120);
             };
             sock.once('connect', () => { sock.destroy(); resolve(true); });
@@ -1239,57 +1243,50 @@ async function startXray(uri, cleanIp, cleanPort, realIp, useSystemProxy, onLog,
     // already been stored — so a handler that blindly nulls the slot wipes out its own
     // replacement. That left `isRunning()` false on a live tunnel after every reconnect,
     // which is why re-applying settings reported "nothing to restart".
-    const proc = spawn(exePath, ['-config', configPath]);
+    const proc = spawn(exePath, ['-config', configPath], { windowsHide: true });
     xrayProcess = proc;
     activePorts = ports;
-    // The core's own explanation, kept so a failed start can quote it instead of guessing.
+    // Single stdout/stderr pump: keeps diagnostic buffer for failed starts AND streams live logs.
     let coreSaid = '';
     let coreExited = false;
-    const remember = (d) => { coreSaid = (coreSaid + d.toString()).slice(-4000); };
-    if (proc.stdout) proc.stdout.on('data', remember);
-    if (proc.stderr) proc.stderr.on('data', remember);
-    proc.on('close', () => { coreExited = true; });
-    startTrafficPolling(onLog);
-
-    // Set BOTH ways, and only now that the new listener exists.
-    //
-    // It used to be turned off at the top of this function (inside stopXray) and back on
-    // here, which left a window where a browser bypassed the proxy entirely, and — worse —
-    // meant a connect asking for no proxy relied on that teardown to clear one. Deciding it
-    // once, here, is also what lets the full-tunnel path stop this restart from resurrecting
-    // the proxy it deliberately turned off (see setSystemProxyIntent).
-    // Awaited: the write is queued now, so a caller that reads the setting back to tell the
-    // UI about it would otherwise broadcast the value from before this change.
-    await enableSystemProxy(!!useSystemProxy, ports.http);
-
-    proc.stdout.on('data', (data) => {
-        data.toString().split('\n').forEach(line => {
-            if(line.trim()) onLog(line.trim());
+    const handleStream = (d) => {
+        const text = d.toString();
+        coreSaid = (coreSaid + text).slice(-4000);
+        text.split('\n').forEach(line => {
+            if (line.trim()) onLog(line.trim());
         });
-    });
-    proc.stderr.on('data', (data) => {
-        data.toString().split('\n').forEach(line => {
-            if(line.trim()) onLog(line.trim());
-        });
-    });
-
+    };
+    if (proc.stdout) proc.stdout.on('data', handleStream);
+    if (proc.stderr) proc.stderr.on('data', handleStream);
     proc.on('error', (err) => {
+        coreExited = true;
+        coreSaid = (coreSaid + '\n' + err.message).slice(-4000);
         onLog(`[FATAL] Xray process error: ${err.message}`);
     });
-
     proc.on('close', (code) => {
+        coreExited = true;
         onLog(`Xray process exited with code ${code}`);
         if (xrayProcess === proc) xrayProcess = null;   // only if it is still the current one
     });
 
+    // PROVE IT IS THERE FIRST — fails immediately if the core exited, never hangs on dead ports.
+    const up = await waitForXrayUp(ports.socks, 6000, () => coreExited);
+    if (!up || coreExited) {
+        const why = (coreSaid.match(/Failed to start:.*/) || coreSaid.match(/^.*\[Error\].*$/m) || [''])[0].trim();
+        onLog(`[FATAL] هسته بالا نیامد: ${why || 'بدون پیام'}`);
+        await killXrayProcess();
+        await enableSystemProxy(false);
+        const e = new Error(why
+            ? `هسته‌ی Xray بالا نیامد — ${why.replace(/^Failed to start:\s*/, '')}`
+            : `هسته‌ی Xray روی پورت ${ports.socks} بالا نیامد. کانفیگ را با «تأخیر واقعی» آزمایش کنید.`);
+        e.code = 'XRAY_START_FAILED';
+        throw e;
+    }
+
+    startTrafficPolling(onLog);
+    await enableSystemProxy(!!useSystemProxy, ports.http);
+
     // If the system-wide switch is already on, bring its tunnel half up now.
-    //
-    // The two halves have different prerequisites: the DNS bridge needs nothing, the smart
-    // tunnel needs a live proxy. A user who turns on "روی کل ویندوز" before connecting gets
-    // the DNS half and a note that the tunnel is waiting — and then has to remember to
-    // toggle the whole thing off and on again once connected. Nobody remembers that; they
-    // conclude the feature does not work. Connecting is the missing prerequisite arriving,
-    // so the tunnel starts itself here.
     setTimeout(async () => {
         try {
             const dedicatedDns = require('./dedicated-dns-manager');
@@ -1302,21 +1299,7 @@ async function startXray(uri, cleanIp, cleanPort, realIp, useSystemProxy, onLog,
         } catch (e) {
             onLog(`[TUN] ⚠️ راه‌اندازی خودکار تونل هوشمند ناموفق بود: ${e.message}`);
         }
-    }, 2500); // let Xray finish binding its SOCKS inbound before the tunnel probes it
-
-    // PROVE IT IS THERE BEFORE CALLING IT A CONNECTION.
-    const up = await waitForXrayUp(ports.socks);
-    if (!up || coreExited) {
-        const why = (coreSaid.match(/Failed to start:.*/) || coreSaid.match(/^.*\[Error\].*$/m) || [''])[0].trim();
-        onLog(`[FATAL] هسته بالا نیامد: ${why || 'بدون پیام'}`);
-        await killXrayProcess();
-        await enableSystemProxy(false);
-        const e = new Error(why
-            ? `هسته‌ی Xray بالا نیامد — ${why.replace(/^Failed to start:\s*/, '')}`
-            : `هسته‌ی Xray روی پورت ${ports.socks} بالا نیامد. کانفیگ را با «تأخیر واقعی» آزمایش کنید.`);
-        e.code = 'XRAY_START_FAILED';
-        throw e;
-    }
+    }, 1500);
 
     return true;
 }

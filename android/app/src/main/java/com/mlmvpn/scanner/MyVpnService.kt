@@ -456,7 +456,25 @@ class MyVpnService : VpnService() {
         val mtuMethod = com.mlmvpn.scanner.utils.NetworkSettings.Method.byId(
             intent.getStringExtra("MTU_PROFILE")
         ) ?: com.mlmvpn.scanner.utils.NetworkSettings.Method.V2RAY
-        val mtu = com.mlmvpn.scanner.utils.NetworkSettings.mtu(this, mtuMethod)
+        val baseMtu = com.mlmvpn.scanner.utils.NetworkSettings.mtu(this, mtuMethod)
+        val mtu = if (!isGameMode && mtuMethod == com.mlmvpn.scanner.utils.NetworkSettings.Method.V2RAY) {
+            com.mlmvpn.scanner.engines.adaptive.AdaptiveIspTuner.recommendedMtu(baseMtu)
+        } else {
+            baseMtu
+        }
+
+        fun failStart(reason: String) {
+            Log.e("MyVpnService", reason)
+            CrashReporter.note("connect failed: $reason")
+            try { currentEngine?.stop() } catch (_: Exception) {}
+            currentEngine = null
+            runtimeSocksPort = 0
+            runtimeControlSocksPort = 0
+            isRunning = false
+            connectedNodeId = null
+            connectionPhaseFlow.value = Phase.FAILED
+            stopSelf(startId)
+        }
 
         serviceScope.launch {
             xrayMutex.withLock {
@@ -491,9 +509,10 @@ class MyVpnService : VpnService() {
                 // engine is actually carrying traffic — see the openTun callback there.
                 // Bringing the interface up here instead would blackhole the whole device
                 // for the duration of the gateway scan.
-                val isAetherCfg = nodeUri.startsWith("{") &&
+                val isAetherCfg = nodeUri.startsWith("{") && runCatching {
                     org.json.JSONObject(nodeUri).optString("type") ==
                         com.mlmvpn.core.aether.AetherTunEngine.CONFIG_TYPE
+                }.getOrDefault(false)
                 // SoftEther's own SSL-VPN: the vendored client owns the TUN, so this service
                 // deliberately does not build one. Same arrangement as AmneziaWG above.
                 val isSoftEther = nodeUri.startsWith(
@@ -540,9 +559,14 @@ class MyVpnService : VpnService() {
                     }
                 }
 
+                if (!isProxyMode && !engineOwnsTun && fd <= 0) {
+                    failStart("TUN establish failed (no VPN permission or interface busy)")
+                    return@withLock
+                }
+
                 try {
-                    val isGst = nodeUri.startsWith("{") && org.json.JSONObject(nodeUri).optString("type") == "gst"
-                    val isHybrid = nodeUri.startsWith("{") && org.json.JSONObject(nodeUri).optString("type") == "hybrid"
+                    val isGst = nodeUri.startsWith("{") && runCatching { org.json.JSONObject(nodeUri).optString("type") == "gst" }.getOrDefault(false)
+                    val isHybrid = nodeUri.startsWith("{") && runCatching { org.json.JSONObject(nodeUri).optString("type") == "hybrid" }.getOrDefault(false)
                     if (isAetherCfg) {
                         // Full-device Aether tunnel: TUN → tun2proxy → the Aether process's
                         // SOCKS5. Same shape as the GST branch below. No Xray in the path.
@@ -633,17 +657,13 @@ class MyVpnService : VpnService() {
                             currentEngine = com.mlmvpn.scanner.engines.gst.GstEngine()
                             val success = currentEngine?.start(this@MyVpnService, nodeUri, localPort) ?: false
                             if (!success) {
-                                Log.e("MyVpnService", "Failed to start GST engine (proxy mode)")
-                                try { currentEngine?.stop() } catch (_: Exception) {}
-                                currentEngine = null
-                                stopSelf()
+                                failStart("Failed to start GST engine (proxy mode)")
                             } else {
                                 Log.d("MyVpnService", "GST Engine (proxy mode) started")
                                 connectionPhaseFlow.value = Phase.CONNECTED
                             }
                         } else if (fd <= 0) {
-                            Log.e("MyVpnService", "GST VPN-mode start aborted: no TUN fd (VPN permission?)")
-                            stopSelf()
+                            failStart("GST VPN-mode start aborted: no TUN fd (VPN permission?)")
                         } else {
                             // Hand tun2proxy the RAW detached fd and relinquish our
                             // ParcelFileDescriptor so the generic vpnInterface?.close()
@@ -654,10 +674,7 @@ class MyVpnService : VpnService() {
                             currentEngine = com.mlmvpn.scanner.engines.gst.GstTunEngine(rawFd, mtu)
                             val success = currentEngine?.start(this@MyVpnService, nodeUri, localPort) ?: false
                             if (!success) {
-                                Log.e("MyVpnService", "Failed to start GST engine (VPN mode)")
-                                try { currentEngine?.stop() } catch (_: Exception) {}
-                                currentEngine = null
-                                stopSelf()
+                                failStart("Failed to start GST engine (VPN mode)")
                             } else {
                                 Log.d("MyVpnService", "GST Engine (full tunnel) started")
                                 connectionPhaseFlow.value = Phase.CONNECTED
@@ -674,8 +691,7 @@ class MyVpnService : VpnService() {
                             val warpParams = hybridJson.getJSONObject("warp")
                             val tunnelConfig = com.mlmvpn.scanner.utils.VpnConfig.parseUri(tunnelUri)
                             if (tunnelConfig == null) {
-                                Log.e("MyVpnService", "Hybrid: failed to parse tunnel URI")
-                                stopSelf()
+                                failStart("Hybrid: failed to parse tunnel URI")
                             } else {
                                 // Same pre-resolve as the plain VLESS path below; the hybrid
                                 // config's TCP leg dials the same kind of server domain.
@@ -706,16 +722,14 @@ class MyVpnService : VpnService() {
                                 currentEngine = com.mlmvpn.core.warp.VlessXrayInjector(fd, com.mlmvpn.core.warp.XrayHosts.TUNNEL)
                                 val success = currentEngine?.start(this@MyVpnService, com.mlmvpn.core.tunnel.SmartIranRoute.injectXray(this@MyVpnService, jsonConfig), localPort) ?: false
                                 if (!success) {
-                                    Log.e("MyVpnService", "Failed to start Hybrid engine")
-                                    stopSelf()
+                                    failStart("Failed to start Hybrid engine")
                                 } else {
                                     Log.d("MyVpnService", "Hybrid Engine Started Successfully!")
                                     connectionPhaseFlow.value = Phase.CONNECTED
                                 }
                             }
                         } catch (e: Exception) {
-                            Log.e("MyVpnService", "Failed to build Hybrid config", e)
-                            stopSelf()
+                            failStart("Failed to build Hybrid config: ${e.message}")
                         }
                     } else if (isSoftEther) {
                         Log.d("MyVpnService", "SoftEther config detected")
@@ -992,8 +1006,7 @@ class MyVpnService : VpnService() {
                             } else c
                         }
                         if (parsed == null) {
-                            Log.e("MyVpnService", "Failed to parse VLESS URI")
-                            stopSelf()
+                            failStart("Failed to parse VLESS URI")
                             return@withLock
                         }
                         // The Cloudflare engine (cfnet): the strategy proven for CONNECT on this network
@@ -1033,9 +1046,8 @@ class MyVpnService : VpnService() {
                                     .also { frontHeld = true }
                             }
                             if (!rstaOk) {
-                                Log.e("MyVpnService", "RSTA Spoof failed to start â€” cannot connect SNI config")
                                 releaseFront()
-                                stopSelf()
+                                failStart("RSTA Spoof failed to start — cannot connect SNI config")
                                 return@withLock
                             }
                             // Give RSTA a moment to fully bind
@@ -1043,9 +1055,8 @@ class MyVpnService : VpnService() {
                             val portReady = com.mlmvpn.scanner.engines.rstaspoof.RstaSpoofManager.isPortOpen("127.0.0.1", 40443, 1000)
                             Log.d("MyVpnService", "RSTA port 40443 ready: $portReady")
                             if (!portReady) {
-                                Log.e("MyVpnService", "RSTA port 40443 is NOT listening â€” aborting connection")
                                 releaseFront()
-                                stopSelf()
+                                failStart("RSTA port 40443 is NOT listening — aborting connection")
                                 return@withLock
                             }
                         }
@@ -1138,7 +1149,7 @@ class MyVpnService : VpnService() {
                             // connect is retried with it. Nothing proven: FAILED, not a fake CONNECTED.
                             com.mlmvpn.scanner.engines.gst.GstLog.i("MyVpnService", "Cloudflare data check failed (${result.failure}); finding another way")
                             val healed = cfnet.diagnose(com.mlmvpn.scanner.engines.cfnet.CfStage.CONNECT, parsed,
-                                budget = com.mlmvpn.scanner.engines.cfnet.StrategyEngine.StageBudget(parallel = 1, deadlineMs = 90_000))
+                                budget = com.mlmvpn.scanner.engines.cfnet.StrategyEngine.StageBudget(parallel = 1, deadlineMs = 22_000))
                             if (!healed.ok) break
                             liveConfig = com.mlmvpn.scanner.utils.XrayJsonGenerator.generateConfig(config, localPort,
                                 backendDns = backendDns, allowLan = allowLan, lanPassword = lanPassword,
@@ -1408,7 +1419,8 @@ class MyVpnService : VpnService() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
         }
-        registerReceiver(screenReceiver, filter)
+        runCatching { registerReceiver(screenReceiver, filter) }
+            .onFailure { Log.w("MyVpnService", "screenReceiver register skipped: ${it.message}") }
     }
 
     override fun onDestroy() {

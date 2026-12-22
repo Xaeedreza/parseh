@@ -2265,11 +2265,19 @@ window.connectV2ray = async function (forceIdx) {
     if (subtitle) subtitle.innerText = name + ' — لطفاً چند لحظه صبر کنید';
 
     try {
-        const res = await fetch('/api/v2ray/start', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uri: node.uri, useSystemProxy: useSysProxy, solo: V2RAY_SOLO.get() }),
-        });
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 22000);
+        let res;
+        try {
+            res = await fetch('/api/v2ray/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uri: node.uri, useSystemProxy: useSysProxy, solo: V2RAY_SOLO.get() }),
+                signal: ac.signal,
+            });
+        } finally {
+            clearTimeout(timer);
+        }
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.error) throw new Error(data.error || `خطای ${res.status}`);
 
@@ -2279,11 +2287,12 @@ window.connectV2ray = async function (forceIdx) {
         }
         window.markV2rayConnected(node.delay > 0 ? `${name} — ${node.delay}ms` : name, { index: idx });
     } catch (e) {
-        // The server's message is the core's own words now (see xray-manager.startXray), so it
-        // is worth keeping on screen rather than flashing past in a toast.
+        const msg = e && e.name === 'AbortError'
+            ? 'زمان اتصال به پایان رسید (پاسخی از هسته دریافت نشد). کانفیگ را بررسی کنید یا دوباره تلاش کنید.'
+            : (e && e.message) || 'اتصال برقرار نشد';
         window.setV2rayBusy(false);
-        toast('❌ ' + e.message);
-        v2rayShowNotice('danger', 'اتصال برقرار نشد', escapeHtml(e.message)
+        toast('❌ ' + msg);
+        v2rayShowNotice('danger', 'اتصال برقرار نشد', escapeHtml(msg)
             + '<br>با «تأخیر واقعی» بررسی کنید که این کانفیگ زنده است.');
         window.disconnectV2rayUI();
     }
