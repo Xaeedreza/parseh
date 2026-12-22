@@ -2,10 +2,15 @@ name: Build Parseh macOS DMG & App (Apple Silicon arm64 + Intel x64)
 
 on:
   push:
+    branches: [main]
     paths:
       - 'windows/**'
       - '.github/workflows/build-macos.yml'
   workflow_dispatch:
+
+concurrency:
+  group: parseh-build-macos
+  cancel-in-progress: false
 
 jobs:
   build-macos:

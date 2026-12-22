@@ -2,10 +2,15 @@ name: Build Parseh iOS IPA
 
 on:
   push:
+    branches: [main]
     paths:
       - 'ios/**'
       - '.github/workflows/build-ios.yml'
   workflow_dispatch:
+
+concurrency:
+  group: parseh-build-ios
+  cancel-in-progress: false
 
 jobs:
   build-ios:
