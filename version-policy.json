@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "product": "Parseh",
-  "latestVersion": "4.0.0",
-  "latestVersionCode": 100,
-  "latestTag": "v4.0.0-parseh",
-  "minSupportedVersion": "4.0.0",
-  "deprecatedBelowVersion": "4.0.0",
+  "latestVersion": "4.1.0",
+  "latestVersionCode": 101,
+  "latestTag": "v4.1.0-parseh",
+  "minSupportedVersion": "4.1.0",
+  "deprecatedBelowVersion": "4.1.0",
   "forceUpdate": true,
-  "releaseUrl": "https://github.com/Xaeedreza/parseh/releases/tag/v4.0.0-parseh",
-  "titleFa": "نسخهٔ جدید پرسه ۴.۰ منتشر شد",
-  "messageFa": "نسخهٔ قبلی منسوخ شده و دیگر پشتیبانی نمی‌شود. برای رفع کامل خطای هسته‌ها، اتصال چندپل، مدیریت DNS هوشمند، رابط HarmonyOS و دریافت زندهٔ سرورها، لطفاً به نسخهٔ ۴.۰.۰ به‌روزرسانی کنید.",
-  "titleEn": "Parseh 4.0 Update Required",
-  "messageEn": "This older version is deprecated. Update to Parseh 4.0.0 to restore full core bundling, multi-hop chaining, smart DNS hub, HarmonyOS design, and resilient server discovery.",
-  "updatedAt": "2026-12-21T12:00:00Z"
+  "releaseUrl": "https://github.com/Xaeedreza/parseh/releases/tag/v4.1.0-parseh",
+  "titleFa": "نسخهٔ جدید پرسه ۴.۱ (HarmonyOS) منتشر شد",
+  "messageFa": "نسخهٔ ۴.۰ منسوخ شده است. برای دریافت تجربهٔ واقعی HarmonyOS با پوشه‌های بزرگ هوشمند و منوهای لمس طولانی روی تمام ابزارها، تغییر نام کامل کانفیگ‌ها به پرسه و موتور بهینه‌سازی بی‌صدای اینترنت (ویژه مخابرات و خطوط سخت‌گیر)، به نسخهٔ ۴.۱.۰ به‌روزرسانی کنید.",
+  "titleEn": "Parseh 4.1 (HarmonyOS) Update Required",
+  "messageEn": "Version 4.0 is deprecated. Update to Parseh 4.1.0 for the authentic HarmonyOS desktop with large folders and long-press Service Cards, full Parseh config rebranding, and silent Adaptive ISP/WARP tuning.",
+  "updatedAt": "2026-12-22T09:31:00Z"
 }
