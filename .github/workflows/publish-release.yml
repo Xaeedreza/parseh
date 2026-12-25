@@ -1,3 +1,4 @@
+# Republish trigger for v4.1.1-parseh Windows fix (23e72913)
 name: Publish Parseh v4.1.1 Multi-Platform Release (Android • Windows • macOS • iOS)
 
 on:
