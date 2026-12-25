@@ -8798,4 +8798,4 @@ require('./sovereign-routes')(app, {
     broadcast,
     getPort: () => localPort,
 });
-require('./harmony-context-route')(app, { xray });
+require('./harmony-context-route')(app, { xray: require('./xray-manager') });
